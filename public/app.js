@@ -1505,7 +1505,7 @@
   /* AI 上下文出口：与看板/导出共用 visiblePrivate 谓词，只带事实（无判定词），私密不出 */
   function aiPageFacts(context) {
     var p = DB()
-    var lines = ['档案：' + p.name +（p.isDemo ? '（演示档案）' : '')]
+    var lines = ['档案：' + p.name + (p.isDemo ? '（演示档案）' : '')]
     var v = state.view
     if (v === 'labs' || v === 'home') {
       var labs = visiblePrivate(p.labs || '')
@@ -1526,14 +1526,11 @@
     }
     if (v === 'mind') lines.push('公开行为记录：' + visiblePrivate(p.mind.behaviors || '').length + ' 条；感受共 ' + (p.mind.feelings || []).length + ' 条（私密不携带）')
     if (v === 'reports') lines.push('报告登记：' + (p.reports || []).length + ' 条，其中无原件 ' + (p.reports || []).filter(function (r) { return !r.hasOriginal }).length + ' 条')
-    return lines.join('
-')
+    return lines.join('\n')
   }
   function aiDiscuss(context) {
     var p = DB()
-    var prompt = '我在「' + context + '」页。以下是我记录的公开事实（私密项已按默认出口排除）：
-' + aiPageFacts(context) + '
-请帮我整理这一页的信息，准备一个就诊时可以问医生的问题。注意：不要给出诊断或治疗建议。'
+    var prompt = '我在「' + context + '」页。以下是我记录的公开事实（私密项已按默认出口排除）：\n' + aiPageFacts(context) + '\n请帮我整理这一页的信息，准备一个就诊时可以问医生的问题。注意：不要给出诊断或治疗建议。'
     var draft = $('#ai-draft')
     if (window.parent !== window) {
       e2Try(function () { window.parent.postMessage({ type: APP + ':agent-draft', prompt: prompt, send: false }, '*') })

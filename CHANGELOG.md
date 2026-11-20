@@ -1,3 +1,15 @@
+## 0.2.0-rc.3（2026-11-21 · 真机激活失败修复）
+
+- **真机实锤**：DSH Desktop HMR 日志 `squamous-cell-skin-cancer-workbench-main: Error: cannot get property "config" without inject`——apply 写成 `ctx.config`。家族教训（behcet dsh/index.js 注释，2026-10-25）重新生效：**config 是 apply 的第二个参数** `apply(ctx, config = {})`。
+- 其余不变；重启 Desktop 后激活预期通过（V2/V3 待用户重开后走查）。
+## 0.2.0-rc.2（2026-11-21 · D2/D3 验收自修轮）
+
+- 独立体检（D2）四态：通过 6 / 失败 2（低危）/ P0=0；两项全修：
+  - AI 上下文出口：aiDiscuss 携带本页公开事实（visiblePrivate 同一谓词；最近化验/皮损部位/建档确认数/快照口径；无判定词）——三出口过滤闭合。
+  - 色值全 token 化：--on-brand/--ok-bg/--warn-bg/--danger-bg/--shadow-panel 入 :root，组件零硬编码色值。
+- D3 验收自修（AUTOFIX E③/D③）：全部 rec-form 三态保存（保存 / 保存并关闭 / 取消），保存并继续录入时折叠组保持展开且焦点回首字段；MT 翻转 computed transform matrix3d 断言入数值自检（24/24）。
+- apiBase 语义修正：SCC_API_BASE 未注入=演示态、''=同源（public 由 BOOT_BLOCK 显式注入）、原型文件本身恒演示态（http 静态托管不再探测 API——修掉探针 E0 的 404 噪音）。
+- 回归：check exit0 · 22/22 · DP 10/10 · page-view 13/13 · 全量路由 34/34 · 数值自检 24/24 · HTTP PR1–PR4 5/5 · audit 40/40。
 # Changelog
 
 ## 0.2.0-rc.1（2026-11-21 · M5 开发版）

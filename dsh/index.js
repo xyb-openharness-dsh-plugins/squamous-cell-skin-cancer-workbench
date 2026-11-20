@@ -30,12 +30,13 @@ function openAt(dbPath) {
   return { db, services, applied, demoEntries, dbPath }
 }
 
-export function apply(ctx) {
+export function apply(ctx, config = {}) {
   if (!ctx.webServer?.register) throw new Error('Desktop webServer.register is unavailable')
 
-  /* config.root 真读：缺失就报错（数据根目录缺失 = 装机即坏，宁可启动失败不静默降级） */
-  const config = ctx.config ?? {}
-  const declaredRoot = typeof config.root === 'string' ? config.root.trim() : ''
+  /* config 是 apply 的**第二个参数**，不是 ctx.config——Cordis 服务访问守卫对 ctx.config
+     报 cannot get property "config" without inject（家族 2026-10-25 实测教训；
+     本仓 2026-11-21 真机 HMR 日志同错复现）。 */
+  const declaredRoot = typeof config?.root === 'string' ? config.root.trim() : ''
   if (!declaredRoot) {
     throw new Error(`config.root 未配置：cordis.patch.yml 应注入 dshHomePath('${SLUG}')；dsh/index.js 需要它作为业务数据根目录`)
   }

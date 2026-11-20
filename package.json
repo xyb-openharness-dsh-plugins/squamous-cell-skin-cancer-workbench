@@ -1,6 +1,6 @@
 {
   "name": "@xyb-community/squamous-cell-skin-cancer-workbench",
-  "version": "0.2.0-rc.1",
+  "version": "0.2.0-rc.3",
   "description": "皮肤鳞状细胞癌患者工作台：皮损部位档案、术后随访节律、光防护行为线、治疗期化验随访与就诊准备",
   "private": true,
   "type": "module",
