@@ -1,0 +1,6 @@
+- insert:
+    - id: squamous-cell-skin-cancer-workbench-main
+      name: "@xyb-community/squamous-cell-skin-cancer-workbench"
+      config:
+        root: !!js dshHomePath('squamous-cell-skin-cancer-workbench')
+        # config.root：业务数据根目录，落 DSH Desktop 的 dshHomePath('<slug>')；dsh/index.js 真读此值（见 docs/02-DSH-CONTRACT.md）

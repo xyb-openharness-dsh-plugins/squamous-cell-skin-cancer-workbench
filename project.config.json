@@ -1,0 +1,17 @@
+{
+  "packageName": "@xyb-community/squamous-cell-skin-cancer-workbench",
+  "title": "小鳞宝 SquaPal · 皮肤鳞状细胞癌工作台（品牌占位）",
+  "repository": "https://github.com/xyb-openharness-dsh-plugins/squamous-cell-skin-cancer-workbench",
+  "description": "皮肤鳞状细胞癌患者工作台：皮损部位档案、术后随访节律、光防护行为线、治疗期化验随访与就诊准备",
+  "slug": "squamous-cell-skin-cancer-workbench",
+  "layoutMode": "business-first",
+  "businessWidth": 0.65,
+  "targetUsers": "皮肤鳞状细胞癌患者本人与协助记录的家属照护者；器官移植/长期免疫抑制等高危人群优先",
+  "scenario": "从皮损发现、活检确诊、手术/放疗到晚线免疫治疗的患者全程随访：记录皮损部位与病理高危特征、管理术后随访节律与光防护行为、按周期整理治疗期化验，并在就诊前准备好问题清单",
+  "coreFlow": [
+    "打开工作台确认当前档案、最近随访与下一次复查安排",
+    "新增或更正一条记录（皮损/化验/治疗/就诊问题），立即看到卡片与趋势更新",
+    "复查前打开就诊准备页，回看趋势摘要并整理要问医生的问题清单"
+  ],
+  "completion": "复查清单生成并可以逐条勾选完成，新记录在刷新后仍然保留"
+}
