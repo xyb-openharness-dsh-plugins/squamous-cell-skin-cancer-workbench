@@ -79,16 +79,14 @@
       judge('诊断相符', '疾病', '记录里是：未确认', '条件要求：研究题目含"皮肤鳞状细胞癌"', { state: '?' })
     }
 
-    /* ③ 治疗史（既往手术/放疗/免疫治疗）——只对研究类型做宽判，不判定方案 */
+    /* ③ 治疗史（既往手术/放疗/免疫治疗）——观察性给 ✓；干预性需人工核对原文 → '?'，不进分母（只偏低不偏高） */
     if (confirmed.prior_treatment) {
       var hasIO = /免疫|PD-1|PD-L1|免疫治疗/.test(confirmed.prior_treatment.value)
       var interventional = norm(trial.studyType).indexOf('干预') >= 0
       judge('研究类型与治疗史兼容', '治疗史',
         '记录里是：' + (hasIO ? '已接受过免疫治疗' : '未记录免疫治疗') + (confirmed.prior_treatment.source ? '（' + confirmed.prior_treatment.source + '）' : ''),
         interventional ? '条件要求：干预性研究（既往免疫治疗可能影响入组，原文待核对）' : '条件要求：观察性研究（不涉及治疗分配）',
-        { result: true, note: interventional ? '需人工核对原文' : '' })
-      if (interventional) checks[checks.length - 1].state = '?'
-      else checks[checks.length - 1].state = '✓'
+        interventional ? { state: '?', note: '需人工核对原文，不参与符合度计算' } : { result: true })
     }
 
     /* ④ 地区 */

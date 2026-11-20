@@ -101,7 +101,8 @@ h4 { margin: 12px 0 6px; }
 .btn-top[aria-pressed="true"], .subtab.active { background: var(--soft); color: var(--brand); font-weight: 600; }
 .ver-chip { font-variant-numeric: tabular-nums; }
 .dp-trigger { font-size: 15px; width: 42px; }
-.status b { font-weight: 600; color: var(--ok); }
+.status b { font-weight: 600; color: var(--ink); }
+.status b.on { color: var(--ok); }
 .status .grey { color: var(--muted); }
 
 .layout { display: flex; flex: 1; min-height: 0; --ai-w: 35%; }

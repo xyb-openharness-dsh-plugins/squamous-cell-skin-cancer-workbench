@@ -290,7 +290,6 @@
     view: 'home',
     sub: null,
     flipped: {},
-    labFilterMetric: null,
     trial: { keyword: '', status: '', region: '', phase: '', loaded: false, results: null, match: null },
     dirNote: '',
     dataDir: null,
@@ -345,9 +344,9 @@
   }
 
   /* ================= 一图秀（16 号） ================= */
-  function seriesFor(metric) {
+  function seriesFor(metric, includePrivate) {
     var p = DB()
-    return (p.labs || []).filter(function (l) { return l.metric === metric && typeof l.value === 'number' })
+    return (p.labs || []).filter(function (l) { return l.metric === metric && typeof l.value === 'number' && (includePrivate || !l.isPrivate) })
       .map(function (l) { return { date: l.date, value: l.value, org: l.org, method: l.method, id: l.id } })
       .sort(function (a, b) { return a.date < b.date ? -1 : a.date > b.date ? 1 : 0 })
   }
@@ -367,7 +366,7 @@
     var allSeries = metrics.map(function (m) { return { metric: m, pts: seriesFor(m) } })
     var withPts = allSeries.filter(function (s) { return s.pts.length > 0 })
     if (!withPts.length) {
-      container.innerHTML = '<div class="empty" id="chart-empty">没有所选指标的数据：本档案还没有化验记录。去「化验」页添加一条，或切换到其他档案。</div>'
+      container.innerHTML = '<div class="empty" id="chart-empty"><p>没有所选指标的数据：本档案还没有化验记录。</p><button type="button" class="btn-primary" data-action="sub" data-sub="cards" data-view="labs">去录入化验</button></div>'
       return
     }
     var svgNS = 'http://www.w3.org/2000/svg'
@@ -504,7 +503,7 @@
       '<span class="mcard-cat">' + esc(groupNameFor(lab.metric)) + '</span>' +
       '<span class="mcard-name">' + esc(metricName) + '</span>' +
       '<span class="mcard-value">' + esc(lab.value) + '<small>' + esc(lab.unit || '') + '</small></span>' +
-      '<span class="mcard-meta">' + esc(fmtDate(lab.date)) + ' · ' + esc(lab.org || '机构未记录') + ' · ' + esc(lab.method || '方法未记录') + '</span>' +
+      '<span class="mcard-meta">' + esc(fmtDate(lab.date)) + ' · ' + esc(lab.org || '机构未记录') + ' · ' + esc(lab.method || '方法未记录') + (lab.isPrivate ? ' · <span class="pill pill-private">私密</span>' : '') + '</span>' +
       '<span class="mcard-source">来源：化验单录入（合成示例） · 仅回顾，不解读</span>' +
       '</button>' +
       '<div class="mcard-face mcard-back"' + (flipped ? '' : ' inert aria-hidden="true"') + '>' +
@@ -608,7 +607,7 @@
   /* ---------- 看板 ---------- */
   function viewHome() {
     var p = DB()
-    var labs = p.labs || []
+    var labs = visiblePrivate(p.labs || '')
     var feelings = p.mind.feelings || []
     var behaviors = p.mind.behaviors || []
     var pv2 = privateCount(feelings)
@@ -636,7 +635,7 @@
       '<p class="demo-note">' + esc(p.demoNote || '合成示例') + ' · 数据为合成示例，未连接宿主</p></section>' +
       '<section class="paired"><div class="card"><h2>表达面（感受与行为）' + (pv2 ? ' <span class="muted">共 ' + (feelings.length + behaviors.length) + ' 条中私密 ' + pv2 + ' 条，已按默认出口排除</span>' : '') + '</h2>' +
       (feelings.filter(function (f) { return !f.isPrivate }).slice(-2).map(function (f) { return '<p class="feel">“' + esc(f.mood || '') + '” · ' + esc(fmtDate(f.date)) + ' · ' + esc(f.detail || '') + '</p>' }).join('') || '<p class="muted">暂无公开的感受记录</p>') +
-      (behaviors.slice(-2).map(function (b) { return '<p class="feel">' + esc(b.tag || '') + ' · ' + esc(fmtDate(b.date)) + ' · ' + esc(b.detail || '') + '</p>' }).join('')) +
+      (visiblePrivate(behaviors).slice(-2).map(function (b) { return '<p class="feel">' + esc(b.tag || '') + ' · ' + esc(fmtDate(b.date)) + ' · ' + esc(b.detail || '') + '</p>' }).join('')) +
       '<p class="muted">两列并置仅呈现事实，不写因果、不写处置。</p></div>' +
       '<div class="card"><h2>指标面（最近化验）</h2>' +
       (latestRows ? '<div class="table-wrap"><table><thead><tr><th>指标</th><th>最近值</th><th>日期</th><th>机构</th><th>分级对照</th></tr></thead><tbody>' + latestRows + '</tbody></table></div>' : emptyCTA('还没有化验记录', 'nav-labs', '去化验页添加')) +
@@ -696,10 +695,10 @@
     var groups = p.labGroups || []
     var sections = groups.map(function (g) {
       var cards = (g.metrics || []).map(function (m) {
-        var pts = seriesFor(m)
+        var pts = seriesFor(m, true)
         var latest = pts.length ? pts[pts.length - 1] : null
         if (!latest) return ''
-        return metricCardHTML({ id: m + '-' + latest.id, date: latest.date, value: latest.value, unit: latest.unit, org: latest.org, method: latest.method, metric: m, _latestId: latest.id }, CTCAE.metrics[m] ? CTCAE.metrics[m].name : m)
+        return metricCardHTML({ id: m + '-' + latest.id, date: latest.date, value: latest.value, unit: latest.unit, org: latest.org, method: latest.method, metric: m, isPrivate: latest.isPrivate, _latestId: latest.id }, CTCAE.metrics[m] ? CTCAE.metrics[m].name : m)
       }).filter(Boolean).join('')
       return '<section class="metric-group"><h2 class="section-title">' + esc(g.name) + '</h2><div class="mgrid">' + (cards || '<p class="muted">本组暂无记录</p>') + '</div></section>'
     }).join('')
@@ -885,7 +884,7 @@
         ['在跟', '准备问', '已归档'].map(function (st) { return '<button type="button" class="btn-ghost" data-action="save-trial" data-key="' + esc(s.trialKey) + '" data-state="' + esc(st) + '">' + esc(st) + '</button>' }).join('') +
         '<button type="button" class="btn-ghost" data-action="unsave-trial" data-key="' + esc(s.trialKey) + '">取消收藏</button></div></li>'
     }).join('')
-    return '<h2>收藏（saved_trial · 三态手工标记）</h2><ul class="saved-list">' + (items || '<li class="muted">还没有收藏。收藏零副作用：取消后不留痕。</li>') + '</ul>'
+    return '<h2>收藏（saved_trial · 三态手工标记）</h2><ul class="saved-list">' + (items || '<li class="muted">还没有收藏。收藏零副作用：取消后不留痕。</li><li><button type="button" class="btn-primary" data-action="sub" data-sub="search" data-view="clinical">去检索页找研究</button></li>') + '</ul>'
   }
 
   /* ---------- 感受与行为 ---------- */
@@ -1149,7 +1148,7 @@
       case 'toggle-question': {
         var p = DB()
         var q = (p.questions || []).find(function (x) { return x.id === el.getAttribute('data-id') })
-        if (q) { q.asked = el.checked; saveEntry('question', { id: q.id, asked: q.asked }, '已保存到本机数据库（演示态仍记录）') }
+        if (q) { q.asked = el.checked; saveEntry('question', { id: q.id, asked: q.asked }, '问题勾选已记录') }
         break
       }
       case 'save-trial': saveTrial(el.getAttribute('data-key'), el.getAttribute('data-state')); break
@@ -1330,7 +1329,12 @@
     if (before === p.savedTrials.length) return
     if (apiBase() != null) {
       var res = await apiPost('/api/' + SLUG + '/saved-trial/delete', { trialKey: trialKey })
-      if (res && res.ok) { toast('已取消收藏（不留痕）'); render(); return }
+      if (res && res.ok) { toast('已保存到本机数据库（已取消收藏，不留痕）'); render(); return }
+      /* 失败回滚：把条目插回，不让用户以为已取消 */
+      p.savedTrials.push({ trialKey: trialKey, savedOn: todayStr(), state: '在跟' })
+      toast('取消收藏失败：' + ((res && res.detail) || '未知原因') + '，已还原', 'warn')
+      render()
+      return
     }
     toast('演示态，刷新重置：已取消收藏（不留痕）', 'info')
     render()
@@ -1455,7 +1459,7 @@
     var draft = $('#ai-draft')
     if (window.parent !== window) {
       e2Try(function () { window.parent.postMessage({ type: APP + ':agent-draft', prompt: prompt, send: false }, '*') })
-      toast('已把草稿填入 AI 面板（只填入，不自动发送）', 'info')
+      toast('已请求宿主把草稿填入 AI 面板（只填入，不自动发送）', 'info')
       return
     }
     if (draft) {
@@ -1523,6 +1527,16 @@
     render()
   }
   window.addEventListener('hashchange', parseHash)
+
+  /* 打印全展开（32 号）：beforeprint 临时打开所有 details，afterprint 还原 */
+  var printWasOpen = []
+  window.addEventListener('beforeprint', function () {
+    printWasOpen = $$('details').map(function (d) { return d.open })
+    $$('details').forEach(function (d) { d.open = true })
+  })
+  window.addEventListener('afterprint', function () {
+    $$('details').forEach(function (d, i) { d.open = !!printWasOpen[i] })
+  })
 
   /* boot */
   pv.openFromHash()
