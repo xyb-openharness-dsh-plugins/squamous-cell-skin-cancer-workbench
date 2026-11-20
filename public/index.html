@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>小鳞宝 SquaPal · 皮肤鳞状细胞癌工作台</title>
+<meta name="robots" content="noindex,nofollow">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="primer.css">
+</head>
+<body>
+<a class="skip" href="#main">跳到主区</a>
+
+<!-- 三段外壳 ①：原型声明条（不可省） -->
+<div class="proto-banner" role="note">
+  <strong>开发版</strong>
+  <span>本机数据 · 不上传 · AI 面板由宿主提供 · 演示档案仍为合成示例直到导入真实资料</span>
+  <span class="proto-version">版本 <b>__VERSION_DISPLAY__</b> · 构建 __BUILD_DATE__</span>
+</div>
+
+<div class="shell">
+  <!-- 三段外壳 ②：侧栏 -->
+  <aside class="sidebar" aria-label="主导航">
+    <div class="brand">
+      <span class="brand-flower" aria-hidden="true">✿</span>
+      <div>
+        <div class="brand-name">小鳞宝工作台</div>
+        <div class="brand-sub">皮肤鳞状细胞癌</div>
+      </div>
+    </div>
+    <div class="profile-chip" data-action="profiles" title="切换 / 新建档案">
+      <span class="profile-avatar" id="profile-avatar" aria-hidden="true">A</span>
+      <span class="profile-name" id="profile-name">合成示例 A</span>
+      <span class="profile-demo" id="profile-demo">演示</span>
+    </div>
+    <nav id="nav" aria-label="一级导航"></nav>
+    <div class="sidebar-foot">
+      <button type="button" class="btn-ghost" data-action="new-profile" id="btn-new-profile">＋ 新建我的档案</button>
+      <p class="sidebar-note">数据仅存本机；私密记录默认不进入导出与 AI 上下文。</p>
+    </div>
+  </aside>
+
+  <div class="work-area">
+    <!-- 三段外壳 ③：顶栏（左 breadcrumb=品牌/页名，中一句状态说明，右按钮组贴右缘，固定顺序：资料目录→设置→大字→AI→版本→?） -->
+    <header class="topbar">
+      <div class="breadcrumb">小鳞宝工作台 <span>/</span> <b id="breadcrumb">看板</b></div>
+      <div class="topbar-status" id="topbar-status">原型演示态：记录仅本页会话内生效</div>
+      <div class="top-actions">
+        <button type="button" class="status" id="ready-store" data-action="open-store" aria-label="资料目录：选择本机业务数据目录"><i></i><span>资料目录</span><b id="store-state">未选择</b></button>
+        <button type="button" data-action="settings" aria-label="打开设置：档案、资料目录、临床数据库、隐私">设置</button>
+        <button type="button" id="font-toggle" aria-pressed="false" title="切换大字">大字 Aa</button>
+        <button type="button" id="agent-toggle" data-action="ai-panel" aria-expanded="false" aria-controls="ai-panel">AI 对话</button>
+        <button type="button" class="ver-chip" id="ver-chip" data-action="about" aria-label="关于小鳞宝：查看版本号与构建信息">v0.2</button>
+        <button type="button" class="dp-trigger icon-button primer-entry" data-primer-open aria-haspopup="dialog" aria-controls="disease-primer" aria-label="疾病概要：定义、医学资料与指南情况、治疗全景、发展趋势" title="疾病概要：定义 · 指南 · 治疗全景 · 趋势">?</button>
+      </div>
+    </header>
+
+    <div class="layout" id="layout">
+      <main id="main" tabindex="-1">
+        <div id="view-root"></div>
+      </main>
+      <div class="splitter" id="splitter" role="separator" aria-orientation="vertical" aria-label="AI 面板宽度分隔线，左右方向键调整宽度" aria-valuemin="25" aria-valuemax="45" aria-valuenow="35" tabindex="0" hidden></div>
+      <aside class="ai-panel" id="ai-panel" aria-label="AI 对话演示面板" hidden>
+        <div class="ai-panel-head">
+          <span>AI 对话（本地演示）</span>
+          <button type="button" class="btn-ghost" data-action="ai-collapse" aria-label="收起 AI 面板">收起</button>
+        </div>
+        <div class="ai-panel-body">
+          <p class="ai-note">原型演示态：未接通任何模型，<strong>输入内容不会被发送</strong>；正式版接入 DSH 原生 Agent 后由宿主面板接管（草稿只填入、不自动发送）。</p>
+          <textarea id="ai-draft" placeholder="草稿只填入，不会自动发送"></textarea>
+          <button type="button" class="btn-primary" data-action="ai-send-disabled" disabled title="演示态不发送">发送（演示态禁用）</button>
+        </div>
+      </aside>
+    </div>
+
+    <footer class="footer-version">
+      <span>小鳞宝 SquaPal prototype v0.2 · @xyb-community/squamous-cell-skin-cancer-workbench</span>
+      <span>合成示例 · 未接入宿主 · 版本行与构建同源</span>
+    </footer>
+  </div>
+</div>
+
+<!-- 整页视图容器（32 号；app.js 内联 window.createPageView 驱动） -->
+<div id="page-view-root"></div>
+
+<script src="demo-data.js"></script>
+<script src="primer-data.js"></script>
+<script src="primer.js"></script>
+<script src="trial-match.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

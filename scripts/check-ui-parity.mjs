@@ -9,10 +9,13 @@
  * 用法：node scripts/check-ui-parity.mjs
  * 退出码：0 一致 / 1 不一致
  */
-import { readFileSync } from 'node:fs';
+import { readFileSync, existsSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { FILES, expected, OUT } from './migrate-public.mjs';
+import { FILES, expected } from './migrate-public.mjs';
+import { dirname as _d } from 'node:path';
+import { fileURLToPath as _f } from 'node:url';
+const OUT = join(_d(_f(import.meta.url)), '..', 'public');
 
 const ROOT = dirname(dirname(fileURLToPath(import.meta.url)));
 /* trial-match.js 只在保留试验线的仓存在（裁剪仓如实没有）；存在才逐字节比对。 */

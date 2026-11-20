@@ -43,5 +43,31 @@
     "scc_trials_2026.sqlite": {
       "sha256": "43d36973bf9a4d2a53abf35da391dddf4465f8dee5b20e6e8dbd5722778f790f"
     }
-  }
+  },
+  "channels": [
+    {
+      "id": "chinadrugtrials",
+      "state": "SUCCESS"
+    },
+    {
+      "id": "xyb_chinadrugtrials_archive",
+      "state": "NO_RESULTS"
+    },
+    {
+      "id": "chictr_online",
+      "state": "FAILED"
+    },
+    {
+      "id": "chictr_pancreatic_archive",
+      "state": "NEEDS_SETUP"
+    },
+    {
+      "id": "ctv",
+      "state": "SUCCESS"
+    },
+    {
+      "id": "ictrp",
+      "state": "SUCCESS"
+    }
+  ]
 }

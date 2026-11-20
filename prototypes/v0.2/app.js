@@ -226,13 +226,17 @@
 
   /* ================= API 层（双通道；无 API 返回 null 走演示分支） ================= */
   function apiBase() {
-    var b = window.__SCC_API_BASE__
-    if (!b) return null
-    return String(b).replace(/\/$/, '')
+    if (window.SCC_API_BASE !== undefined) {
+      var b = window.SCC_API_BASE
+      return b == null || b === '' ? null : String(b).replace(/\/$/, '')
+    }
+    /* http(s) 下默认同源（开发服务与装机形态都由同源服务端提供 API）；file:// 无 API → 演示态 */
+    if (location.protocol === 'http:' || location.protocol === 'https:') return ''
+    return null
   }
   function tokenHeaders() {
     var h = { 'content-type': 'application/json' }
-    if (window.__SCC_API_TOKEN__) h['authorization'] = 'Bearer ' + window.__SCC_API_TOKEN__
+    if (window.SCC_API_TOKEN) h['authorization'] = 'Bearer ' + window.SCC_API_TOKEN
     return h
   }
   async function apiPost(path, body) {
@@ -797,7 +801,9 @@
     return head + trialMatchHTML()
   }
   function trialPool() {
-    return window.DEMO_DATA.allTrials(state.profileKey)
+    var dd = window.DEMO_DATA
+    if (Array.isArray(dd.trialPool) && dd.trialPool.length) return dd.trialPool
+    return dd.allTrials(state.profileKey)
   }
   function trialPoolHeadLine() {
     var meta = META()
@@ -1218,10 +1224,13 @@
       saveEntry('question', data, '问题已加入清单')
     } else if (kind === 'behavior') {
       var p9 = DB()
+      data.type = 'behaviors'
       p9.mind.behaviors.push({ id: 'b-user-' + Date.now(), date: data.date, tag: data.tag, detail: data.detail || '', isPrivate: false })
       saveEntry('mind', data, '行为已保存')
     } else if (kind === 'feeling') {
       var p10 = DB()
+      data.type = 'feelings'
+      data.isPrivate = true /* 感受默认私密：服务端与本地同源（三出口同一谓词） */
       p10.mind.feelings.push({ id: 'f-user-' + Date.now(), date: todayStr(), mood: data.mood || '', detail: data.detail || '', isPrivate: true, privateReason: '个人情绪记录默认私密' })
       saveEntry('mind', data, '感受已保存（默认私密）')
     } else if (kind === 'new-profile') {
@@ -1256,7 +1265,7 @@
   }
   async function refreshBootstrap() {
     var boot = await apiGet('/api/' + SLUG + '/bootstrap')
-    if (boot && boot.ok) { window.__SCC_BOOTSTRAP__ = boot; render() }
+    if (boot && boot.ok) { window.SCC_BOOTSTRAP = boot; render() }
   }
 
   /* 档案 */
@@ -1274,10 +1283,12 @@
     if (apiBase() != null) {
       var res = await apiPost('/api/' + SLUG + '/subjects', { name: data.name, tag: data.tag || '' })
       if (res && res.ok && res.profileKey) {
+        if (res.profile) {
+          window.DEMO_DATA.profiles[res.profileKey] = res.profile
+          if (window.DEMO_DATA.order.indexOf(res.profileKey) < 0) window.DEMO_DATA.order.push(res.profileKey)
+        }
         toast('已保存到本机数据库：新档案 ' + data.name)
-        state.profileKey = res.profileKey
-        state.view = 'home'; state.sub = null
-        render()
+        switchProfile(res.profileKey)
         return
       }
       toast('创建失败：' + ((res && res.detail) || '未知原因'), 'warn')
@@ -1358,9 +1369,39 @@
     }
   }
 
-  /* 目录选择（真入口 + 降级路径） */
+  /* 目录选择（真入口 + 降级路径）
+   * 内嵌形态（宿主外壳 iframe）：postMessage 'scc:pick-directory' 交给外壳（外壳持有 uiWorkspace.pickDirectory），
+   *   外壳回 'scc:directory-result'；「本原型为示意，目录未真实挂载」只允许出现在降级分支。
+   * 独立打开（file://）：浏览器 showDirectoryPicker。 */
   async function pickDataDir() {
-    var bridge = window.DSH_BRIDGE || (window.parent && window.parent !== window ? window.parent.DSH_BRIDGE : null)
+    if (window.parent !== window) {
+      var want = new Promise(function (resolve) {
+        var onMsg = function (ev) {
+          if (ev.source !== window.parent) return
+          var d = ev.data || {}
+          if (d.type === 'scc:directory-result' || d.type === 'scc:root-changed') {
+            window.removeEventListener('message', onMsg)
+            resolve(d)
+          }
+        }
+        window.addEventListener('message', onMsg)
+        setTimeout(function () { resolve({ timeout: true }) }, 15000)
+      })
+      try { window.parent.postMessage({ type: 'scc:pick-directory' }, '*') } catch (e2) {}
+      var res2 = await want
+      if (res2 && res2.ok) {
+        state.dataDir = res2.dir
+        state.dirNote = '外壳已切换并写库：' + (res2.note || '')
+        toast('资料目录已切换：' + res2.dir)
+        render()
+        return
+      }
+      if (res2 && res2.error) { toast(res2.error, 'warn'); return }
+      if (res2 && res2.timeout) { toast('外壳暂未响应目录选择（宿主无选择能力时会出现）。', 'warn'); return }
+      toast('已取消目录选择；没有产生空目录、没有留空会话。', 'info')
+      return
+    }
+    var bridge = window.DSH_BRIDGE
     var dir = null
     var via = null
     try {
@@ -1538,10 +1579,26 @@
     $$('details').forEach(function (d, i) { d.open = !!printWasOpen[i] })
   })
 
+  /* boot 后 bootstrap 混合数据源：宿主/开发形态拉本机读模型（同 demo 形状，parity 由测试断言）；
+     file:// 或拉取失败一律回退演示数据。 */
+  async function hydrateFromBootstrap() {
+    if (apiBase() == null) return
+    try {
+      var boot = await apiGet('/api/' + SLUG + '/bootstrap')
+      if (!boot || !boot.ok || !boot.profiles) return
+      window.DEMO_DATA.profiles = boot.profiles
+      window.DEMO_DATA.order = boot.order || Object.keys(boot.profiles)
+      if (boot.snapshotMeta) window.DEMO_DATA.snapshotMeta = boot.snapshotMeta
+      if (boot.trialPool && boot.trialPool.length) window.DEMO_DATA.trialPool = boot.trialPool
+      if (boot.current && window.DEMO_DATA.profiles[boot.current]) state.profileKey = boot.current
+      render()
+    } catch (e) { /* 保留演示数据，不裸崩 */ }
+  }
   /* boot */
   pv.openFromHash()
   parseHash()
   render()
   if (window.DiseasePrimer && window.DiseasePrimer.mount) window.DiseasePrimer.mount()
-  window.__SCC_APP__ = { state: state, version: 'v0.2', oneChart: oneChart, pv: pv }
+  window.SCC_APP = { state: state, version: 'v0.2', oneChart: oneChart, pv: pv, hydrate: hydrateFromBootstrap }
+  hydrateFromBootstrap()
 })()

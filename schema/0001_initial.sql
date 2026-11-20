@@ -51,7 +51,7 @@ CREATE TABLE IF NOT EXISTS entries (
   updated_on  TEXT,
   in_use      INTEGER NOT NULL DEFAULT 1 -- 更正=新版本行；旧版本 in_use=0 保留历史（IP8 无裸删除）
 );
-CREATE INDEX IF NOT EXISTS idx_entries_profile ON entries(profile_key, kind, rowid);
+CREATE INDEX IF NOT EXISTS idx_entries_profile ON entries(profile_key, kind);
 
 -- ---------- 临床试验收藏（1 张；快照本体在 research/<slug>/ 的 sqlite，不入业务库） ----------
 CREATE TABLE IF NOT EXISTS saved_trial (

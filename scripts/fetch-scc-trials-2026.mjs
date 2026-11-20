@@ -179,6 +179,16 @@ async function main() {
       queries: QUERIES, perSourceLimit: PER_SOURCE_LIMIT,
       relevantCount,
       relevantRule: 'title+summary 命中 (皮肤|cutaneous|skin) 且 (鳞|squamous|scc)；检索词命中才进池，相关 0 ≠ 没有研究',
+      channels: (() => {
+        const agg = new Map()
+        const rank = { SUCCESS: 3, NO_RESULTS: 2, FAILED: 1, ERROR: 1, NEEDS_SETUP: 0 }
+        for (const st of sourceStatuses) {
+          const id = st.source_id || 'unknown'
+          const cur = agg.get(id)
+          if (!cur || (rank[st.state] ?? -1) > (rank[cur] ?? -1)) agg.set(id, st.state)
+        }
+        return [...agg.entries()].map(([id, state]) => ({ id, state }))
+      })(),
       honesty: {
         offlineCorpora: 'ChiCTR/CDE/CTV 离线语料仅胰腺癌覆盖；CSCC 依赖在线通道终态，见 source_statuses 表',
         statusWording: '登记 ≠ 有效 ≠ 安全 ≠ 可入组；状态一律「登记状态，未核实」',
