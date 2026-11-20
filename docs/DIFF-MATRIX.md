@@ -26,8 +26,9 @@
 - CSCC：高危特征（≥2cm/深度/分化/神经血管侵犯/免疫抑制）、光防护、移植人群——本仓语义。
 - 共用家族结构（指标卡/一图秀/折叠卡/三子页试验线/整页视图）不算重名，属家族基线。
 
-## 一级导航重名率（M1 实测后回填）
+## 一级导航重名率（2026-11-21 实测）
 
-- 本仓一级（v0 草案）：home/lesions/labs/treatments/visits/reports/clinical/mind/settings（9 个）。
-- 对照 melanoma 一级：M1 实读导航后计算并回填：待测。
-- 对照 breast 一级：M1 实读后回填：待测。
+- 本仓一级（prototypes/v0.2/app.js PAGES）：home 看板 / lesions 皮损 / labs 化验 / treatments 治疗 / visits 就诊 / reports 报告 / clinical 临床研究 / mind 感受与行为 / settings 设置（9 个）。
+- 对照 melanoma（v0.2 app.js:49 PAGES，10 个：dash/self/stage/treatment/irae/followup/chart/care/mind/docs）：**key 交集 {mind} = 1/9 = 11.1%**（treatments≠treatment；名称交集 {看板} 同 11.1%）。
+- 对照 breast（v0.4 app.js:33 PAGES，8 个：dashboard/records/timeline/clinical/nutrition/mind/care/review）：**key 交集 {clinical, mind} = 2/9 = 22.2%**。
+- 实测读法：melanoma `prototypes/v0.2/app.js:49-60`；breast `prototypes/v0.4/app.js:33-37`。≤70% 达标（两条都远低于线）。
