@@ -9,17 +9,19 @@
   'use strict'
 
   var snapshotMeta = {
-    loaded: 6,
-    relevant: 4,
-    snapshotDate: '2026-11-20',
-    source: '演示数据内置（M4 接入真实快照后替换）',
+    loaded: 574,
+    relevant: 147,
+    snapshotDate: '2026-11-21',
+    source: 'unified-trial-mcp 四通道快照（research/ 四件套，manifest 为准）',
     channels: [
-      { id: 'chinadrugtrials', state: 'DEMO' },
-      { id: 'ctv', state: 'DEMO' },
-      { id: 'ictrp', state: 'DEMO' },
-      { id: 'chictr_online', state: 'DEMO' }
+      { id: 'chinadrugtrials', state: 'SUCCESS' },
+      { id: 'xyb_chinadrugtrials_archive', state: 'NO_RESULTS' },
+      { id: 'chictr_online', state: 'FAILED' },
+      { id: 'chictr_pancreatic_archive', state: 'NEEDS_SETUP' },
+      { id: 'ctv', state: 'SUCCESS' },
+      { id: 'ictrp', state: 'SUCCESS' }
     ],
-    note: '演示态：候选池为内置合成条目，不是全库扫描；真实快照由 M4 采集后替换，通道终态以 manifest 为准。'
+    note: '候选池口径以 manifest 为准：检索词命中才进池，不是全库扫描；相关 0 不代表「没有研究」，通道召回有限。'
   }
 
   var profiles = {
