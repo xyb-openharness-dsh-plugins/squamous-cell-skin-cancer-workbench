@@ -226,13 +226,12 @@
 
   /* ================= API 层（双通道；无 API 返回 null 走演示分支） ================= */
   function apiBase() {
-    if (window.SCC_API_BASE !== undefined) {
-      var b = window.SCC_API_BASE
-      return b == null || b === '' ? null : String(b).replace(/\/$/, '')
-    }
-    /* http(s) 下默认同源（开发服务与装机形态都由同源服务端提供 API）；file:// 无 API → 演示态 */
-    if (location.protocol === 'http:' || location.protocol === 'https:') return ''
-    return null
+    /* 语义：SCC_API_BASE 未注入（undefined/null）= 演示态；'' = 同源 API（public 开发版由
+       migrate-public BOOT_BLOCK 显式注入，宿主与 dev-server 同源）；字符串 = 指定基址。 */
+    var b = window.SCC_API_BASE
+    if (b === undefined || b === null) return null
+    if (b === '') return ''
+    return String(b).replace(/\/$/, '')
   }
   function tokenHeaders() {
     var h = { 'content-type': 'application/json' }
@@ -678,7 +677,7 @@
       '<div class="field"><label for="lf-proc">术式</label><select id="lf-proc" name="procedure"><option>未手术（随访观察）</option><option>广泛切除术</option><option>Mohs 显微外科手术</option><option>活检</option><option>其他</option></select></div>' +
       '<div class="field"><label for="lf-date">日期</label><input id="lf-date" name="procedureDate" type="date"></div>' +
       '<div class="field"><label for="lf-path">病理摘要（医生原话，可留空）</label><textarea id="lf-path" name="pathologySummary" rows="2" maxlength="200"></textarea></div>' +
-      '<div class="form-actions"><button type="submit" class="btn-primary">保存</button><button type="reset" class="btn-ghost">清空</button></div>' +
+      '<div class="form-actions"><button type="submit" class="btn-primary">保存</button><button type="submit" class="btn-ghost" data-close>保存并关闭</button><button type="reset" class="btn-ghost">清空</button></div>' +
       '<p class="muted">表单 ≤6 字段；保存后更正=新增版本，不做物理删除。</p></form>'
   }
 
@@ -714,7 +713,7 @@
       '<div class="field"><label for="lab-date">日期</label><input id="lab-date" name="date" type="date" required></div>' +
       '<div class="field"><label for="lab-org">机构</label><input id="lab-org" name="org" type="text" placeholder="如 市一院"></div>' +
       '<div class="field"><label for="lab-method">方法</label><input id="lab-method" name="method" type="text" placeholder="如 化学发光"></div>' +
-      '<div class="form-actions"><button type="submit" class="btn-primary">保存</button></div>' +
+      '<div class="form-actions"><button type="submit" class="btn-primary">保存</button><button type="submit" class="btn-ghost" data-close>保存并关闭</button></div>' +
       '<p class="muted">方法/机构变化会拆可比组：不合并、不连线、不算差值。</p></form></details>'
   }
 
@@ -738,7 +737,7 @@
       '<div class="field"><label for="tr-start">开始日期</label><input id="tr-start" name="startDate" type="date" required></div>' +
       '<div class="field"><label for="tr-end">结束日期（进行中留空）</label><input id="tr-end" name="endDate" type="date"></div>' +
       '<div class="field"><label for="tr-detail">一句话详情</label><textarea id="tr-detail" name="detail" rows="2" maxlength="200"></textarea></div>' +
-      '<div class="form-actions"><button type="submit" class="btn-primary">保存</button></div></form></details>' +
+      '<div class="form-actions"><button type="submit" class="btn-primary">保存</button><button type="submit" class="btn-ghost" data-close>保存并关闭</button></div></form></details>' +
       '<p class="print-note">打印时折叠卡全部展开（print 样式）。</p>'
   }
 
@@ -756,7 +755,7 @@
       '<div class="field"><label for="vs-dept">科室</label><input id="vs-dept" name="dept" type="text"></div>' +
       '<div class="field"><label for="vs-doctor">医生（可留空）</label><input id="vs-doctor" name="doctor" type="text"></div>' +
       '<div class="field"><label for="vs-sum">一句话小结</label><textarea id="vs-sum" name="summary" rows="2" maxlength="200"></textarea></div>' +
-      '<div class="form-actions"><button type="submit" class="btn-primary">保存</button></div></form></details>' +
+      '<div class="form-actions"><button type="submit" class="btn-primary">保存</button><button type="submit" class="btn-ghost" data-close>保存并关闭</button></div></form></details>' +
       '<section class="card"><h2>就诊准备（S4）</h2>' + questionsBlock() + '</section>'
   }
   function questionsBlock() {
@@ -788,7 +787,7 @@
       '<div class="field"><label for="rp-date">日期</label><input id="rp-date" name="date" type="date" required></div>' +
       '<div class="field"><label for="rp-org">机构</label><input id="rp-org" name="org" type="text"></div>' +
       '<div class="field"><label for="rp-note">备注（无原件写明）</label><input id="rp-note" name="note" type="text"></div>' +
-      '<div class="form-actions"><button type="submit" class="btn-primary">保存</button></div>' +
+      '<div class="form-actions"><button type="submit" class="btn-primary">保存</button><button type="submit" class="btn-ghost" data-close>保存并关闭</button></div>' +
       '<p class="muted">本形态只做登记，不做报告解析（MinerU 未接入：DEV-REQUIREMENTS D-6）。</p></form></details>'
   }
 
@@ -911,7 +910,7 @@
       '<form class="rec-form" data-form="behavior"><div class="field"><label for="bh-tag">行为</label><select id="bh-tag" name="tag"><option>防晒</option><option>皮肤自检</option><option>硬防晒（帽/衣物）</option><option>复诊</option></select></div>' +
       '<div class="field"><label for="bh-date">日期</label><input id="bh-date" name="date" type="date" required></div>' +
       '<div class="field"><label for="bh-detail">说明</label><input id="bh-detail" name="detail" type="text" maxlength="120"></div>' +
-      '<div class="form-actions"><button type="submit" class="btn-primary">保存</button></div></form></div>' +
+      '<div class="form-actions"><button type="submit" class="btn-primary">保存</button><button type="submit" class="btn-ghost" data-close>保存并关闭</button></div></form></div>' +
       '<div class="card"><h2>感受（' + (feel.length ? feel.length + ' 条中私密 ' + pc + ' 条' : '默认私密') + '）</h2><ul>' + (feelItems || '<li class="muted">还没有感受记录</li>') + '</ul>' +
       '<form class="rec-form" data-form="feeling"><div class="field"><label for="fl-mood">心情词</label><input id="fl-mood" name="mood" type="text" maxlength="20"></div>' +
       '<div class="field"><label for="fl-detail">想说的话</label><textarea id="fl-detail" name="detail" rows="2" maxlength="200"></textarea></div>' +
@@ -1110,7 +1109,7 @@
     var form = e.target.closest('form[data-form]')
     if (!form) return
     e.preventDefault()
-    handleForm(form)
+    handleForm(form, e.submitter)
   })
   document.addEventListener('keydown', function (e) {
     if (e.key === 'Escape' && pv.depth === 0 && !$('#ai-panel').hidden) {
@@ -1188,7 +1187,8 @@
     var f = typeof sel === 'string' ? document.getElementById(sel) : sel
     if (f && f.open !== undefined) { f.open = true; var first = f.querySelector('input,select,textarea'); if (first) first.focus() }
   }
-  function handleForm(form) {
+  var reopenFoldId = null
+  function handleForm(form, submitter) {
     var kind = form.getAttribute('data-form')
     var data = {}
     $$('.field input, .field select, .field textarea', form).forEach(function (inp) { data[inp.name] = inp.value })
@@ -1244,7 +1244,15 @@
       render()
       return
     }
+    /* 三态保存（AUTOFIX E③）：默认「保存并继续录入」= 重渲后保持折叠组展开并清空表单；
+       submitter 带 data-close = 「保存并关闭」；取消 = type=reset 原生，不经此路径。 */
+    var fold = form.closest('details')
+    reopenFoldId = (submitter && submitter.hasAttribute('data-close') || !fold) ? null : (fold.id || null)
     render()
+    if (reopenFoldId) {
+      var f = document.getElementById(reopenFoldId)
+      if (f) { f.open = true; var firstInput = f.querySelector('input,select,textarea'); if (firstInput) firstInput.focus() }
+    }
   }
   function groupOf(metric) {
     var p = DB()
@@ -1494,9 +1502,38 @@
     var layout = $('#layout')
     layout.style.setProperty('--ai-w', state.aiPanelWidth + '%')
   }
+  /* AI 上下文出口：与看板/导出共用 visiblePrivate 谓词，只带事实（无判定词），私密不出 */
+  function aiPageFacts(context) {
+    var p = DB()
+    var lines = ['档案：' + p.name +（p.isDemo ? '（演示档案）' : '')]
+    var v = state.view
+    if (v === 'labs' || v === 'home') {
+      var labs = visiblePrivate(p.labs || '')
+      var latest = {}
+      labs.forEach(function (l) { if (!latest[l.metric] || l.date > latest[l.metric].date) latest[l.metric] = l })
+      var ls = Object.keys(latest).slice(0, 6).map(function (m) { return m + ' ' + latest[m].date })
+      if (ls.length) lines.push('公开化验最近值：' + ls.join('；'))
+      else lines.push('公开化验：0 条')
+    }
+    if (v === 'lesions') {
+      var sites = (p.lesions || []).map(function (l) { return l.site })
+      lines.push('皮损部位：' + (sites.length ? sites.join('、') : '0 条'))
+    }
+    if (v === 'treatments') lines.push('治疗记录：' + (p.treatments || []).length + ' 条（' + (p.treatments || []).slice(-2).map(function (t) { return t.type + ' ' + (t.startDate || '') }).join('；') + '）')
+    if (v === 'clinical') {
+      var confirmed = (p.facts || []).filter(function (f) { return f.status === 'confirmed' }).length
+      lines.push('建档已确认字段：' + confirmed + ' / ' + (p.facts || []).length + '；快照已载 ' + (META().loaded || 0) + ' 条（相关 ' + (META().relevant || 0) + '）')
+    }
+    if (v === 'mind') lines.push('公开行为记录：' + visiblePrivate(p.mind.behaviors || '').length + ' 条；感受共 ' + (p.mind.feelings || []).length + ' 条（私密不携带）')
+    if (v === 'reports') lines.push('报告登记：' + (p.reports || []).length + ' 条，其中无原件 ' + (p.reports || []).filter(function (r) { return !r.hasOriginal }).length + ' 条')
+    return lines.join('
+')
+  }
   function aiDiscuss(context) {
     var p = DB()
-    var prompt = '我在「' + context + '」页，当前档案：' + p.name + '。请帮我整理这一页的信息，准备一个就诊时可以问医生的问题。注意：不要给出诊断或治疗建议。'
+    var prompt = '我在「' + context + '」页。以下是我记录的公开事实（私密项已按默认出口排除）：
+' + aiPageFacts(context) + '
+请帮我整理这一页的信息，准备一个就诊时可以问医生的问题。注意：不要给出诊断或治疗建议。'
     var draft = $('#ai-draft')
     if (window.parent !== window) {
       e2Try(function () { window.parent.postMessage({ type: APP + ':agent-draft', prompt: prompt, send: false }, '*') })
@@ -1610,6 +1647,7 @@
    宿主形态的目录选择/AI 对话由外壳接管；本页演示态 AI 坞保留（宿主形态无碍，只是备用入口）。 */
 ;(function () {
   if (location.protocol === 'file:') return; /* 独立双击打开：走演示态，页面已明说未接通 */
+  window.SCC_API_BASE = ''; /* 开发版显式开同源 API（原型文件本身恒演示态，此处是唯一注入点） */
   var slug = 'squamous-cell-skin-cancer-workbench'
   fetch('/api/' + slug + '/bootstrap').then(function (r) {
     if (!r.ok) throw new Error('HTTP ' + r.status)

@@ -57,7 +57,7 @@ await page.goto(APP_URL, { waitUntil: 'networkidle0', timeout: 20000 })
 await new Promise(r => setTimeout(r, 400))
 
 async function switchProfile(key) {
-  await page.evaluate(k => { window.__SCC_APP__.state.profileKey = k }, key)
+  await page.evaluate(k => { window.SCC_APP.state.profileKey = k }, key)
   await page.evaluate(() => window.dispatchEvent(new Event('hashchange')))
   await new Promise(r => setTimeout(r, 150))
 }
