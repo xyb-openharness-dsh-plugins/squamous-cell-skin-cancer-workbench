@@ -69,8 +69,9 @@ export function apply(ctx, config = {}) {
   })
 
   ctx.effect(() => {
+    /* 单 prefix 注册（behcet 生产形态）：health 在 prefix 内；与 exact 双注册曾致宿主路由遮蔽
+       （health 通、其余 404——rc.15 真机实测），2026-11-21 合并为一条。 */
     ctx.webServer.register({ kind: 'prefix', path: API_PREFIX, handler }, `${SLUG} api+ui`)
-    ctx.webServer.register({ kind: 'exact', path: `${API_PREFIX}/health`, handler }, `${SLUG} health`)
   }, `${SLUG} routes`)
 
   return {

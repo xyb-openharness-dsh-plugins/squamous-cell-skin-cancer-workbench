@@ -1,3 +1,7 @@
+## 0.2.0-rc.16（2026-11-21 · 真机修复⑤：单注册 + 请求日志）
+
+- 用户重启后激活成功、health 通、但其余路由 404——与 behcet 生产形态比对：我多注册了一个 exact /health，疑似与 prefix 注册在宿主路由表互相遮蔽。合并为**单 prefix 注册**（behcet 同款）。
+- 服务端加请求日志（method path -> status → stderr → 宿主日志）：verify-desktop-load 现在能看到每个请求的真实去向，远程诊断闭环。
 ## 0.2.0-rc.15（2026-11-21 · rc.14 收尾）
 
 - server 静态占位符注入已实现并有断言（注入 version=handler 传入值）；test 断言与注入值对齐。

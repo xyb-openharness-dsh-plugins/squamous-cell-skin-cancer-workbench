@@ -68,6 +68,7 @@ export function createHandler({ services, publicDir, version, auth, prefix = '',
     let path = url.pathname
     if (PREFIX && path.startsWith(PREFIX)) path = path.slice(PREFIX.length) || '/'
     const method = req.method || 'GET'
+    const _log = (status) => { try { process.stderr.write(`[scc-serve] ${method} ${path} -> ${status}\n`) } catch { /* ignore */ } }
 
     /* 鉴权先行（宿主形态）：rejection 非 undefined = 未通过 */
     if (typeof auth === 'function') {
@@ -76,8 +77,8 @@ export function createHandler({ services, publicDir, version, auth, prefix = '',
       if (rejection !== undefined && rejection !== null) return sendJson(res, 503, { ok: false, error: 'Authentication required' })
     }
 
-    const ok = (body) => sendJson(res, 200, body)
-    const fail = (status, error) => sendJson(res, status, { ok: false, error })
+    const ok = (body) => { _log(200); sendJson(res, 200, body) }
+    const fail = (status, error) => { _log(status); sendJson(res, status, { ok: false, error }) }
 
     /* ---------- UI 静态（前缀） ---------- */
     if (path === '/ui' || path === '/ui/' || path.startsWith('/ui/')) {
@@ -86,7 +87,8 @@ export function createHandler({ services, publicDir, version, auth, prefix = '',
       if (rel === '') rel = 'index.html'
       else if (rel.endsWith('/')) rel = rel + 'index.html'
       const file = resolveStatic(publicDir, rel, INJECT)
-      if (!file) { res.writeHead(404, { 'content-type': 'text/plain; charset=utf-8' }); return res.end('404 not found（未知路径不回 index.html）') }
+      if (!file) { _log(404); res.writeHead(404, { 'content-type': 'text/plain; charset=utf-8' }); return res.end('404 not found（未知路径不回 index.html）') }
+      _log(200)
       res.writeHead(200, { 'content-type': file.type, 'cache-control': 'no-store' })
       return res.end(file.body)
     }
@@ -181,6 +183,7 @@ export function createHandler({ services, publicDir, version, auth, prefix = '',
       } catch (error) { return fail(500, '导出失败：' + error.message) }
     }
 
+    _log(404)
     return fail(404, '未知 API 路径：' + path)
   }
 }
