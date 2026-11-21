@@ -21,6 +21,7 @@
 | mds-workbench 0.2.x | 面板会话判定 | 沿用宿主归属判定 ownsSession，不再 Boolean(conversation) |
 | 探针跑错仓 | 探针默认指向 starter examples | DP 探针必须 --url 指向本仓原型 URL，报告写实际 URL |
 | rc.12 真机激活 | 装机 tgz 不含 prototypes/，demo 种子读源码树 → ENOENT 激活失败→面板 404 | 种子改读随包 public/demo-data.js（loadDemoData 双路径）；装机核验必跑 verify-desktop-load（smoke-activate 桩件抓不到） |
+| rc.13 真机 UI 入口 | 外壳 iframe src=UI_ENTRY 带尾斜杠 `/ui/`，静态处理器只映射裸 `/ui` → 业务区 404 | `/ui`、`/ui/`、`/ui/**` 三态统一落 index.html/子目录；test 用外壳真实入口 URL 断言（不造测试专有形态） |
 
 ## 三、数据边界
 
