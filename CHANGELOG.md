@@ -1,3 +1,18 @@
+## 0.2.0-rc.19（2026-11-21 · 回退单文件化 + GT 对比结论）
+
+- **GT 对比结论（用户要求）**：GT `public/index.html` 用 7 个**普通子资源**（`href="style.css"` 等，无查询串），真机正常（GT LESSONS L152 记录用户在真机设置页填 MinerU Token）。→ 宿主 iframe **不丢子资源**，rc.17 的「单文件化」是基于错误归因的偏离，**已回退为多文件**（家族 69 仓 + GT 一致）。
+- 真凶是我方两个 bug：
+  ① rc.14-16 `CACHE_OLD` 正则 `[^"]*"` **吃掉 href 闭引号** → HTML 属性串错乱 → 后续标签未被解析（表现为"子资源只请求 3 个"）；
+  ② rc.17 内联时 `String.replace(re, '<script>'+源码+'</script>')`，replacement 里的 **`$$` 被解释成单个 `$`** → `function $$()` 退化为 `$()` 覆盖真 `$` → 全站点击失效（真机症状：UI 显示、按钮全无效）。
+- 保留：`?v=` cache-busting（解决标签页缓存，有真实价值）；`migrateApp` 用函数 replacement（`$$` 防护）。
+- 验证（装机形态 http）：nav 9 · 导航切换 · 大字 · 疾病概要 · 0 pageerror。check CHAIN=0 · 22/22 · 探针全绿。
+## 0.2.0-rc.18（2026-11-21 · 真机修复⑦：$$ 被吞 → 功能全失）
+
+- 真机症状：UI 显示但**全部按钮无效**（导航/大字/档案/疾病概要都不响应）——app.js 抛 `$(...).addEventListener is not a function`，整站未初始化。
+- **根因（自查实锤，非宿主问题）**：migrate-public 用 `String.replace(re, '<script>' + 源码 + '</script>')` 内联代码，replacement 字符串里的 **`$$` 被 String.replace 解释成一个字面 `$`**——app.js 的 `function $$(sel, root)` 退化并覆盖了真正的 `$`，`$()` 返回数组。
+- 修复：所有插入代码的 replace 改**函数 replacement**（`sub(html, re, code)`）；加防回归闸门（内联产物缺 `function $$(sel, root)` 直接抛）。
+- **归因更正**：rc.14-16 的「子资源只到 3 个」不是宿主丢请求，而是同批 CACHE_OLD 正则 `[^"]*"` 吃掉 href 闭引号 → HTML 属性串错乱 → 后续标签未被解析。GT 用 7 个普通子资源在真机正常（L152），可证宿主不丢子资源。
+- 验证（装机形态同源 http）：nav 9 项渲染 · 导航切换 · 大字 · 档案切换 · 疾病概要面板 全通 · 0 pageerror。
 ## 0.2.0-rc.17（2026-11-21 · 真机修复⑥：UI 单文件化）
 
 - 真机三轮证据链（激活✓→health✓→**子资源丢失**）：[scc-serve] 日志实证 7 个资源浏览器只请求 3 个（style.css/demo-data.js/primer.js 200，primer.css/primer-data.js/trial-match.js/app.js 从未发起）——宿主 iframe 加载层丢子资源请求。
