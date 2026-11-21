@@ -1,3 +1,8 @@
+## 0.2.0-rc.12（2026-11-21 · 真机激活修复②：demo 种子随包化）
+
+- 用户重启 Desktop 后真机日志实锤：激活失败 `ENOENT .../prototypes/v0.2/demo-data.js`——装机 tgz 不含 prototypes/，而 store 种子从源码树路径读 → 服务路由没注册 → 外壳健康检查 404（「服务连接失败」）。
+- 修复：loadDemoData 读取顺序 public/demo-data.js（随包副本，单一源不变）→ prototypes（开发态兜底），缺失时报可读错误。
+- 教训 L160：源码树路径在装机副本上是 ENOENT=激活失败；smoke-activate 桩件在源码树跑，抓不到这类——装机核验必须跑 verify-desktop-load。
 ## 0.2.0-rc.11（2026-11-21 · M1 调研收口：核实事实入档）
 
 - 定向核查三项（WebSearch×3，2026-11-21）：NCCN 当前 **1.2027**（官网核实，BACKLOG 口径 2.2025 过时）；**《中国皮肤鳞状细胞癌诊疗指南（2026版）》**题录核实（中华皮肤科杂志 DOI 10.35541/cjd.20250707，2021 共识升级为指南）；cemiplimab **NMPA 未检索到获批**（FDA 2018-09 CSCC / 2025-10 辅助，EMA 2025-11 辅助——境外 ≠ 国内可及）。

@@ -90,13 +90,20 @@ export function seedDemo(db, demoData) {
   return n
 }
 
-/* 加载原型 demo-data.js（node 下用桩 window 求值），保持单一事实源 */
+/* 加载 demo 种子数据（node 下用桩 window 求值）
+ * 读取顺序：public/demo-data.js（随包发布，装机形态）→ prototypes/v0.2/demo-data.js（源码树，开发形态）。
+ * 装机 tgz 不含 prototypes/——种子必须读随包副本（L160：源码树路径在装机副本上是 ENOENT=激活失败）。
+ * 单一事实源不变：public/demo-data.js 由 scripts/migrate-public.mjs 从原型逐字节复制。 */
 export function loadDemoData() {
-  const path = join(dirname(dirname(fileURLToPath(import.meta.url))), 'prototypes', 'v0.2', 'demo-data.js')
-  const src = readFileSync(path, 'utf8')
-  const stub = {}
-  new Function('window', src)(stub)
-  return stub.DEMO_DATA
+  const ROOT = dirname(dirname(fileURLToPath(import.meta.url)))
+  const candidates = [join(ROOT, 'public', 'demo-data.js'), join(ROOT, 'prototypes', 'v0.2', 'demo-data.js')]
+  for (const path of candidates) {
+    if (!existsSync(path)) continue
+    const stub = {}
+    new Function('window', readFileSync(path, 'utf8'))(stub)
+    if (stub.DEMO_DATA) return stub.DEMO_DATA
+  }
+  throw new Error('demo 种子缺失：public/demo-data.js 与 prototypes/v0.2/demo-data.js 均不可读（检查 npm pack files 是否含 public）')
 }
 
 export function openStore(file) {
