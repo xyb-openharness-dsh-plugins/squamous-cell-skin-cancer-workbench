@@ -68,7 +68,16 @@
           source: '患者口述（合成示例）'
         }
       ],
-      labs: [],
+      /* A 套＝刚确诊、记录少但仍应有术后基础化验（不能是 0 条——否则一图秀/指标卡全空，
+         「记录少」不等于「没有记录」；两时间点 × 两指标＝能看出一次变化） */
+      labs: [
+        { id: 'lb-a1', date: '2026-10-27', group: 'cbc', metric: 'WBC', value: 7.8, unit: '×10^9/L', method: '五分类血球仪', org: '市一院', refText: '参考范围见报告原件', isPrivate: false, note: '术前常规（合成示例）' },
+        { id: 'lb-a2', date: '2026-10-27', group: 'cbc', metric: 'HGB', value: 138, unit: 'g/L', method: '五分类血球仪', org: '市一院', refText: '参考范围见报告原件', isPrivate: false, note: '术前常规（合成示例）' },
+        { id: 'lb-a3', date: '2026-10-27', group: 'cbc', metric: 'PLT', value: 225, unit: '×10^9/L', method: '五分类血球仪', org: '市一院', refText: '参考范围见报告原件', isPrivate: false, note: '术前常规（合成示例）' },
+        { id: 'lb-a4', date: '2026-11-02', group: 'cbc', metric: 'WBC', value: 6.4, unit: '×10^9/L', method: '五分类血球仪', org: '市一院', refText: '参考范围见报告原件', isPrivate: false, note: '术后复查（合成示例）' },
+        { id: 'lb-a5', date: '2026-11-02', group: 'cbc', metric: 'HGB', value: 126, unit: 'g/L', method: '五分类血球仪', org: '市一院', refText: '参考范围见报告原件', isPrivate: false, note: '术后复查（合成示例）' },
+        { id: 'lb-a6', date: '2026-11-02', group: 'cbc', metric: 'PLT', value: 198, unit: '×10^9/L', method: '五分类血球仪', org: '市一院', refText: '参考范围见报告原件', isPrivate: false, note: '术后复查（合成示例）' }
+      ],
       labGroups: [
         { key: 'cbc', name: '血常规', metrics: ['ANC', 'WBC', 'HGB', 'PLT'] },
         { key: 'chem', name: '肝肾功能', metrics: ['ALT', 'CRE'] },

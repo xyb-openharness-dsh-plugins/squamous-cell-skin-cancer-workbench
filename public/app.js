@@ -367,113 +367,172 @@
     }
     return segs
   }
+  /* 一图秀（16 号 C1–C12）· 参考 breast-cancer-workbench v0.4 chartSVG 结构：
+     固定画布 + 5 条网格 + 日期刻度 + Catmull-Rom 平滑 + 数据点 + 末点标签避让 + 图例 + 治疗条分层。
+     保留本仓口径：每序列按「该指标全期」min/max 归一化（不可比，页内明示）；可比组之间断线。 */
+  var CHART = { W: 980, H: 380, X0: 62, X1: 940, Y0: 34, Y1: 300, BAND: 318 }
+
+  function smoothPath(coords) {
+    if (!coords.length) return ''
+    if (coords.length === 1) return 'M ' + coords[0].x.toFixed(1) + ' ' + coords[0].y.toFixed(1)
+    return coords.reduce(function (d, p, i) {
+      if (!i) return 'M ' + p.x.toFixed(1) + ' ' + p.y.toFixed(1)
+      var prev = coords[i - 1], before = coords[i - 2] || prev, after = coords[i + 1] || p
+      var c1x = prev.x + (p.x - before.x) / 6, c1y = prev.y + (p.y - before.y) / 6
+      var c2x = p.x - (after.x - prev.x) / 6, c2y = p.y - (after.y - prev.y) / 6
+      return d + ' C ' + c1x.toFixed(1) + ' ' + c1y.toFixed(1) + ' ' + c2x.toFixed(1) + ' ' + c2y.toFixed(1) + ' ' + p.x.toFixed(1) + ' ' + p.y.toFixed(1)
+    }, '')
+  }
+
+  /* 日期轴：所有序列共用一条真实时间轴（同一档案内的化验日期可横向比较） */
+  function dateAxis(allDates) {
+    var uniq = []
+    allDates.forEach(function (d) { if (d && uniq.indexOf(d) < 0) uniq.push(d) })
+    uniq.sort()
+    if (uniq.length < 2) return { uniq: uniq, xOf: function () { return (CHART.X0 + CHART.X1) / 2 } }
+    return {
+      uniq: uniq,
+      xOf: function (d) {
+        var i = uniq.indexOf(d)
+        if (i < 0) i = Math.max(0, uniq.filter(function (x) { return x < d }).length - 1)
+        return CHART.X0 + (i / (uniq.length - 1)) * (CHART.X1 - CHART.X0)
+      }
+    }
+  }
+
   function oneChart(container, metrics) {
-    var W = 760, H = 240, padL = 34, padR = 90, padT = 18, padB = 26
-    var innerW = W - padL - padR, innerH = H - padT - padB
-    var allSeries = metrics.map(function (m) { return { metric: m, pts: seriesFor(m) } })
-    var withPts = allSeries.filter(function (s) { return s.pts.length > 0 })
-    if (!withPts.length) {
+    var p = DB()
+    var allSeries = metrics.map(function (m) { return { metric: m, pts: seriesFor(m, true) } })
+      .filter(function (s) { return s.pts.length > 0 })
+    container.innerHTML = ''
+    if (!allSeries.length) {
       container.innerHTML = '<div class="empty" id="chart-empty"><p>没有所选指标的数据：本档案还没有化验记录。</p><button type="button" class="btn-primary" data-action="sub" data-sub="cards" data-view="labs">去录入化验</button></div>'
       return
     }
+    var allDates = []
+    allSeries.forEach(function (s) { s.pts.forEach(function (pt) { allDates.push(pt.date) }) })
+    var axis = dateAxis(allDates)
     var svgNS = 'http://www.w3.org/2000/svg'
     var svg = document.createElementNS(svgNS, 'svg')
-    svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H)
+    svg.setAttribute('viewBox', '0 0 ' + CHART.W + ' ' + CHART.H)
     svg.setAttribute('role', 'img')
     svg.setAttribute('class', 'chart one-chart')
-    svg.setAttribute('aria-label', '多指标趋势一图秀：每条线按该指标全期最小最大归一化，不同指标不可比')
-    container.innerHTML = ''
-    container.append(svg)
-    var lines = [], circles = [], labels = []
-    var colorVars = ['var(--s1)', 'var(--s2)', 'var(--s3)', 'var(--s4)']
-    withPts.forEach(function (s, idx) {
-      var vals = s.pts.map(function (p) { return p.value })
+    svg.setAttribute('aria-label', '多指标趋势一图秀：每条线按该指标全期最小最大归一化，不同指标不可比；日期轴为同档案化验日期')
+    var mk = function (tag, attrs) {
+      var el = document.createElementNS(svgNS, tag)
+      Object.keys(attrs || {}).forEach(function (k) { el.setAttribute(k, attrs[k]) })
+      return el
+    }
+    /* ① 网格（5 条，横向） */
+    for (var g = 0; g <= 4; g++) {
+      var gy = CHART.Y0 + g * (CHART.Y1 - CHART.Y0) / 4
+      svg.append(mk('line', { x1: CHART.X0, x2: CHART.X1, y1: gy, y2: gy, 'class': 'chart-grid' }))
+    }
+    /* ② 日期刻度（≤6 个，防重叠） */
+    var ticks = axis.uniq
+    if (ticks.length > 6) {
+      var step = Math.ceil(ticks.length / 6)
+      ticks = ticks.filter(function (_, i) { return i % step === 0 || i === axis.uniq.length - 1 })
+    }
+    ticks.forEach(function (d) {
+      var x = axis.xOf(d)
+      var t = mk('text', { x: x.toFixed(1), y: CHART.Y1 + 20, 'text-anchor': 'middle', 'class': 'chart-axis' })
+      t.textContent = d.slice(5)
+      svg.append(t)
+    })
+    /* ③ 序列 */
+    var colorVars = ['var(--s1)', 'var(--s2)', 'var(--s3)', 'var(--s4)', 'var(--brand)', 'var(--muted)']
+    var lastLabels = []
+    allSeries.forEach(function (s, idx) {
+      var vals = s.pts.map(function (x) { return x.value })
       var min = Math.min.apply(null, vals), max = Math.max.apply(null, vals)
       var color = colorVars[idx % colorVars.length]
-      var yFor = function (v) {
-        if (max === min) return padT + innerH / 2
-        return padT + innerH - ((v - min) / (max - min)) * innerH
+      var yOf = function (v) {
+        if (max === min) return (CHART.Y0 + CHART.Y1) / 2
+        return CHART.Y1 - ((v - min) / (max - min)) * (CHART.Y1 - CHART.Y0)
       }
+      /* 可比组（方法+机构）分段：组间不连线 */
       var segs = comparableSegments(s.pts)
       segs.forEach(function (seg) {
         if (seg.points.length === 1) {
-          var px = xFor(seg.points[0].date, s.pts)
-          var c = document.createElementNS(svgNS, 'circle')
-          c.setAttribute('cx', px); c.setAttribute('cy', yFor(seg.points[0].value))
-          c.setAttribute('r', 4); c.setAttribute('fill', color)
-          c.setAttribute('data-point-id', seg.points[0].id); c.setAttribute('tabindex', '0')
-          c.setAttribute('aria-label', s.metric + ' ' + seg.points[0].date + ' 单点：' + seg.points[0].value)
-          svg.append(c); circles.push(c)
-        } else {
-          var d = ''
-          seg.points.forEach(function (p, j) {
-            var px = xFor(p.date, s.pts), py = yFor(p.value)
-            d += (j ? 'L' : 'M') + px.toFixed(1) + ' ' + py.toFixed(1) + ' '
-          })
-          var path = document.createElementNS(svgNS, 'path')
-          path.setAttribute('d', d.trim())
-          path.setAttribute('fill', 'none') /* computed fill=none 断言 */
-          path.setAttribute('stroke', color)
-          path.setAttribute('stroke-width', '2')
-          path.setAttribute('class', 'chart-line')
-          path.setAttribute('data-metric', s.metric)
-          path.setAttribute('data-seg', seg.key)
-          svg.append(path); lines.push(path)
+          var cx = axis.xOf(seg.points[0].date)
+          var c = mk('circle', { cx: cx.toFixed(1), cy: yOf(seg.points[0].value).toFixed(1), r: 4.5, fill: color, 'data-point-id': seg.points[0].id, 'data-metric': s.metric, tabindex: '0', 'class': 'chart-dot' })
+          var ct = mk('title'); ct.textContent = s.metric + ' ' + seg.points[0].value + ' ' + (seg.points[0].unit || '') + ' · ' + seg.points[0].date
+          c.append(ct)
+          svg.append(c)
+          return
         }
+        var coords = seg.points.map(function (pt) { return { x: axis.xOf(pt.date), y: yOf(pt.value) } })
+        var path = mk('path', { d: smoothPath(coords), fill: 'none', stroke: color, 'stroke-width': '2', 'class': 'chart-line', 'data-metric': s.metric, 'data-seg': seg.key })
+        svg.append(path)
+        seg.points.forEach(function (pt, j) {
+          var dot = mk('circle', { cx: coords[j].x.toFixed(1), cy: coords[j].y.toFixed(1), r: 3, fill: color, 'data-point-id': pt.id, 'data-metric': s.metric, tabindex: '0', 'class': 'chart-dot' })
+          var tt = mk('title'); tt.textContent = s.metric + ' ' + pt.value + ' ' + (pt.unit || '') + ' · ' + pt.date + ' · ' + (pt.org || '')
+          dot.append(tt)
+          svg.append(dot)
+        })
       })
-      /* 只标末点 */
       var last = s.pts[s.pts.length - 1]
-      var lx = Math.min(xFor(last.date, s.pts) + 6, W - padR + 60)
-      var text = document.createElementNS(svgNS, 'text')
-      text.setAttribute('x', Math.min(xFor(last.date, s.pts) + 6, W - 4))
-      text.setAttribute('y', yFor(last.value) + 4)
-      text.setAttribute('class', 'chart-label')
-      text.textContent = s.metric + ' ' + last.value
-      svg.append(text); labels.push(text)
-      /* 图例 */
-      var lg = document.createElementNS(svgNS, 'text')
-      lg.setAttribute('x', W - padR + 8)
-      lg.setAttribute('y', padT + 14 + idx * 16)
-      lg.setAttribute('class', 'chart-legend')
-      lg.setAttribute('fill', color)
-      lg.textContent = s.metric
-      svg.append(lg)
+      lastLabels.push({ x: axis.xOf(last.date), y: yOf(last.value), text: s.metric + ' ' + last.value, color: color })
     })
-    function xFor(date, pts) {
-      /* 日期是字符串：按排序后索引定位（同日多点共享索引），避免字符串相减产生 NaN */
-      var dates = pts.map(function (p) { return p.date })
-      var uniq = []
-      dates.forEach(function (d) { if (uniq.indexOf(d) < 0) uniq.push(d) })
-      if (uniq.length < 2) return padL + innerW / 2
-      var idx = uniq.indexOf(date)
-      if (idx < 0) {
-        var before = uniq.filter(function (d) { return d < date }).length
-        idx = Math.max(0, before - 1)
-      }
-      return padL + (idx / (uniq.length - 1)) * innerW
-    }
-    /* 治疗条与数据分层（独立底层） */
-    var treatBar = document.createElementNS(svgNS, 'g')
-    treatBar.setAttribute('class', 'treatment-band')
-    var p = DB()
+    /* ④ 末点标签：按 y 排序错开（仅末点，C5） */
+    lastLabels.sort(function (a, b) { return a.y - b.y })
+    var prevY = -999
+    lastLabels.forEach(function (l) {
+      var ly = Math.max(l.y, prevY + 13)
+      prevY = ly
+      var t = mk('text', { x: Math.min(l.x + 8, CHART.X1 - 4), y: (ly + 3.5).toFixed(1), 'class': 'chart-label', fill: l.color })
+      t.textContent = l.text
+      svg.append(t)
+    })
+    /* ⑤ 图例（右上，横向） */
+    allSeries.forEach(function (s, i) {
+      var lx = CHART.X0 + i * 108
+      svg.append(mk('rect', { x: lx, y: 8, width: 10, height: 10, rx: 2, fill: colorVars[i % colorVars.length] }))
+      var lt = mk('text', { x: lx + 15, y: 17, 'class': 'chart-legend', fill: 'var(--ink)' })
+      lt.textContent = s.metric
+      svg.append(lt)
+    })
+    /* ⑥ 治疗条：独立底部条带（与数据分层，C4） */
     var treats = (p.treatments || []).filter(function (t) { return t.startDate })
-    treats.forEach(function (t, i) {
-      /* 简化：以全期首末日期铺条（治疗条与数据分层，不参与 x 定位） */
-      var rect = document.createElementNS(svgNS, 'rect')
-      rect.setAttribute('x', padL); rect.setAttribute('y', H - padB + 4)
-      rect.setAttribute('width', innerW); rect.setAttribute('height', 10)
-      rect.setAttribute('rx', 5)
-      rect.setAttribute('class', 'treatment-bar')
-      rect.setAttribute('data-treatment', t.id)
-      var title = document.createElementNS(svgNS, 'title')
-      title.textContent = '治疗条：' + t.name + '（' + t.startDate + (t.endDate ? ' – ' + t.endDate : ' – 进行中') + '）'
-      rect.append(title)
-      treatBar.append(rect)
-    })
-    svg.insertBefore(treatBar, svg.firstChild)
-    /* 点开数据点：打开原始来源（MT09） */
+    if (treats.length) {
+      var bandLabel = mk('text', { x: CHART.X0, y: CHART.BAND + 11, 'class': 'chart-axis' })
+      bandLabel.textContent = '治疗'
+      svg.append(bandLabel)
+      /* 治疗条分层（每条一个 lane）；完全落在记录轴之外（早于首条化验）的治疗不压缩数据轴，
+         改为左边缘标记并在 title 里给全日期——不虚构位置、也不让数据挤成一条细线。 */
+      var axMin = axis.uniq[0], axMax = axis.uniq[axis.uniq.length - 1]
+      var lanes = []
+      var offAxis = []
+      treats.forEach(function (t, i) {
+        var tEnd = t.endDate || axMax
+        if (tEnd < axMin) { offAxis.push(t); return }
+        var s2 = t.startDate < axMin ? axMin : t.startDate
+        var e2 = tEnd > axMax ? axMax : tEnd
+        var lo = axis.xOf(s2), hi = axis.xOf(e2)
+        if (hi <= lo) hi = lo + 6
+        var lane = 0
+        while (lanes[lane] !== undefined && lanes[lane] > lo) lane++
+        lanes[lane] = hi
+        var ty = CHART.BAND + lane * 13
+        var r = mk('rect', { x: lo.toFixed(1), y: ty, width: Math.max(6, hi - lo).toFixed(1), height: 9, rx: 4.5, 'class': 'treatment-bar', 'data-treatment': t.id })
+        var tt = mk('title')
+        tt.textContent = t.name + '（' + t.startDate + (t.endDate ? ' – ' + t.endDate : ' – 进行中') + '）' + (t.startDate < axMin ? ' · 起点早于本图记录轴' : '')
+        r.append(tt)
+        svg.append(r)
+      })
+      if (offAxis.length) {
+        var mark = mk('path', { d: 'M ' + CHART.X0 + ' ' + (CHART.BAND + 2) + ' l 5 4.5 -5 4.5 -5 -4.5 Z', 'class': 'treatment-offaxis', 'data-offaxis': String(offAxis.length) })
+        var mt = mk('title')
+        mt.textContent = '早于本图记录轴的治疗 ' + offAxis.length + ' 次：' + offAxis.map(function (t) { return t.name + '（' + t.startDate + '）' }).join('；')
+        mark.append(mt)
+        svg.append(mark)
+      }
+    }
+    container.append(svg)
+    /* ⑦ 点数据点 → 打开原始来源（MT09；不冒泡翻卡） */
     svg.addEventListener('click', function (e) {
-      var el = e.target.closest('[data-point-id]')
+      var el = e.target.closest ? e.target.closest('[data-point-id]') : null
       if (!el) return
       e.stopPropagation()
       var id = el.getAttribute('data-point-id')

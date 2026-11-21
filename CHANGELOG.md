@@ -1,3 +1,10 @@
+## 0.2.0-rc.21（2026-11-21 · 一图秀重制 + A 套补化验）
+
+- 用户反馈「一图秀无模拟数据、无效果展现」→ 两个原因都修：
+  ① **A 套零化验**（默认档案一打开就是空态）：补 6 条基础化验（WBC/HGB/PLT × 术前 10-27 / 术后 11-02 两时间点）——「记录少」不等于「没有记录」；零条覆盖改由 docs/symptoms 空集合承担。
+  ② **图表视觉简陋**：参考 breast-cancer-workbench v0.4 `chartSVG` 重制 oneChart——980×380 固定画布、5 条网格、真实日期轴（≤6 刻度）、Catmull-Rom 平滑、逐点 circle（data-point-id/data-metric/title）、末点标签按 y 避让、顶部图例、治疗条 lane 分层 + **轴外治疗菱形标记**（不压缩数据轴）。
+- 测试口径同步收紧：C1/C2/C4 只统计数据线 `path.chart-line[data-metric]` 与数据点 `circle.chart-dot[data-metric]`（装饰 path/圆不再误计）；store.test 的「A 零化验」断言改为新设计（≥4 条且 ≥2 时间点）。
+- 回归：数值自检 24/24 · DP 10/10 · page-view 13/13 · 路由 34/34 · test 23/23 · check exit 0 · audit 40/40。
 ## 0.2.0-rc.20（2026-11-21 · 风格选择器不进开发版）
 
 - 用户规则：按钮效果 / 色调选择器**只在 demo 确认阶段**存在，定稿后开发版不需要。已写入 AGENTS.md（本仓开发规则）。

@@ -28,8 +28,14 @@ test('demo 数据与原型 demo-data.js 同源（parity 基线）', () => {
   assert.ok(demo[0].name.includes('A') && demo[1].name.includes('B'), 'A/B 两套')
   const labsB = db.prepare("SELECT COUNT(*) AS n FROM entries WHERE profile_key=? AND kind='lab'").get(demo[1].profile_key).n
   assert.equal(labsB, 21, 'B 档案 21 条化验（与原型 demo-data 一致）')
+  /* A 套＝刚确诊、记录少，但**不能是零化验**：一图秀/指标卡要有可渲染的最少数据
+     （≥2 时间点 × ≥2 指标）；「零条覆盖」由 docs/symptoms 等空集合承担。 */
   const labsA = db.prepare("SELECT COUNT(*) AS n FROM entries WHERE profile_key=? AND kind='lab'").get(demo[0].profile_key).n
-  assert.equal(labsA, 0, 'A 档案零化验（零条覆盖）')
+  assert.ok(labsA >= 4, `A 档案应有基础化验（≥4 条，当前 ${labsA}）`)
+  const datesA = db.prepare("SELECT DISTINCT created_on FROM entries WHERE profile_key=? AND kind='lab'").all(demo[0].profile_key).length
+  assert.ok(datesA >= 2, `A 档案化验应覆盖 ≥2 个时间点（当前 ${datesA}）`)
+  const docsA = db.prepare("SELECT COUNT(*) AS n FROM entries WHERE profile_key=? AND kind='doc'").get(demo[0].profile_key).n
+  assert.equal(docsA, 0, 'A 档案无文件登记（零条覆盖由空集合承担）')
 })
 
 test('历史迁移被改 → migrate 拒绝（ledger hash 不一致即红）', () => {

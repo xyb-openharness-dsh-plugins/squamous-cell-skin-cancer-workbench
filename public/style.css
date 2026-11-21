@@ -319,8 +319,14 @@ details.form-fold > summary, details.phase-fold > summary { cursor: pointer; min
 
 /* ---------- 一图秀 ---------- */
 .chart-box { overflow-x: auto; }
+.one-chart { min-width: 620px; }
 .chart { width: 100%; height: auto; display: block; }
 .chart-line { stroke-linecap: round; stroke-linejoin: round; }
+.chart-grid { stroke: var(--line); stroke-width: 1; stroke-dasharray: 2 4; }
+.chart-axis { font-size: 10.5px; fill: var(--muted); }
+.chart-dot { cursor: pointer; }
+.chart-dot:hover { r: 6; }
+.chart .empty { font-size: 14px; }
 .chart-label { font-size: 11px; fill: var(--ink); }
 .chart-legend { font-size: 11px; }
 .treatment-bar { fill: var(--line); }

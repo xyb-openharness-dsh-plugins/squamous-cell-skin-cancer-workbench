@@ -119,3 +119,23 @@
 
 实现参照：cll-workbench `prototypes/v0.1/app.js` 的 `chartSVG()/lineScale()/pageOnechart()`，
 截图 `docs/screenshots/proto-onechart*.png`。
+## 本仓实现（2026-11-21 · rc.21 重制）
+
+参考 `breast-cancer-workbench/prototypes/v0.4` 的 `chartSVG` 结构（固定画布 + 网格 + 日期刻度 + Catmull-Rom + 治疗条分层），按本仓口径落地：
+
+| 项 | 实现 | 断言 |
+| --- | --- | --- |
+| 画布 | `viewBox 0 0 980 380`，数据区 X0 62 / X1 940 / Y0 34 / Y1 300，治疗带 318 起 | 数值自检 C1 |
+| 归一化 | **每序列按该指标全期 min/max 独立归一化**（不同指标不可比，页内明示） | C1：各序列 bbox 高度 266±1（满格） |
+| 网格 | 5 条横向虚线（`--line`） | 截图 |
+| 日期轴 | 同档案全部化验日期合并为真实时间轴；刻度 ≤6 个防重叠（`MM-DD`） | 截图 |
+| 曲线 | Catmull-Rom → 三次贝塞尔（`smoothPath`）；`fill="none"` | C4-pre computed fill=none |
+| 数据点 | 每个点 `circle.chart-dot` + `data-point-id` + `data-metric` + `<title>`（值/单位/日期/机构）；点开来源整页 | MT09 |
+| 单点 | 只有 circle，无 path | C2：ALT path=0 / circle=1 |
+| 可比组 | 方法+机构变化断线（`comparableSegments`） | 见 B 档案 5 时间点两段 |
+| 末点标签 | 只标末点，按 y 排序错开 13px 防重叠 | C5 |
+| 图例 | 顶部横向（色块 + 指标名） | 截图 |
+| 治疗条 | 独立底部带 + **lane 分层**（重叠不压）；**完全早于记录轴的治疗**收敛为左缘菱形标记（title 列全日期），不压缩数据轴 | C4：切治疗不改 path[d] |
+| 空态 | 文案 + 「去录入化验」按钮 | C3 |
+
+**演示数据要求（本轮教训）**：A 套「刚确诊、记录少」≠ 零化验——必须给**≥2 时间点 × ≥2 指标**的基础化验（本仓 6 条 / 3 指标 × 2 点），否则默认档案的一图秀与指标卡全空，用户第一眼看到的就是空壳。「零条覆盖」由 docs/symptoms 等空集合承担。
