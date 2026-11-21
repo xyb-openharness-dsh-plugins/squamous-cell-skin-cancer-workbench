@@ -1,3 +1,11 @@
+## 0.2.0-rc.4（2026-11-21 · 视觉基因重制）
+
+- 用户反馈「设计太丑」→ 按 taste 四层种子库重制视觉：
+  - **主基因=吉卜力手绘亲和**（治愈）：米白纸底 #faf7f0、草木绿 #4a7c59 替换品牌紫、暖墨文字 #4a4238、暖分隔线 #e7dfcf、阴影一律暖色（禁纯黑灰）、衬线标题（Noto Serif SC）做手作人文感。
+  - **辅基因=瑞士平面**（信息骨架）：左对齐统治、1px 分隔、唯一强调色纪律（绿 ≤10% 面积）、tabular 数字、色值全部集中 :root（check Q7）。
+  - 图表四色换暖系（草木绿/天空蓝/赭/暖金）；语义状态暖色调（terracotta danger 替换正红）。
+  - 卡片 meta/来源行防截断；hero 事实列 240px 起。
+- 家族合同零破坏：194px 3D 卡/断点/42px 按钮/focus-visible/footer 贴底/类名词汇全保留；ui-parity、五件门禁、DP/page-view/全量路由/数值自检 24/24/HTTP PR 全部复跑绿。
 ## 0.2.0-rc.3（2026-11-21 · 真机激活失败修复）
 
 - **真机实锤**：DSH Desktop HMR 日志 `squamous-cell-skin-cancer-workbench-main: Error: cannot get property "config" without inject`——apply 写成 `ctx.config`。家族教训（behcet dsh/index.js 注释，2026-10-25）重新生效：**config 是 apply 的第二个参数** `apply(ctx, config = {})`。
