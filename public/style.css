@@ -119,20 +119,24 @@ h4 { margin: 12px 0 6px; }
 .breadcrumb b { color: var(--brand-ink); }
 .topbar-status { flex: 1; min-width: 0; font-size: 13px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .top-actions { display: flex; gap: 8px; align-items: center; flex-wrap: nowrap; }
-/* 动作全胶囊（taste：一种圆角风格）+ 三级层级：
-   主=实心草木绿（每屏唯一）/ 次=暖纸贴纸（solid soft，无框）/ 幽灵=透明+暖 hover */
+/* 动作全胶囊（taste：一种圆角风格）+ keycap 键帽（用户采纳 C）：
+   白纸面 + 暖线描边 + 底部 2px 实影，按下整体下沉、实影收起；主按钮实心绿 + 深一号绿实影。
+   三级层级：主=实心草木绿（每屏唯一）/ 次=键帽 / 幽灵=透明无影+暖 hover */
 .btn-top, .btn-primary, .btn-secondary, .btn-ghost, .subtab, .pv-btn {
-  font: inherit; border-radius: 999px; border: 1px solid transparent; background: var(--soft);
+  font: inherit; border-radius: 999px; border: 1px solid var(--line); background: var(--surface);
+  box-shadow: 0 2px 0 var(--line);
   padding: 8px 14px; min-height: 42px; cursor: pointer; color: var(--brand-ink);
-  transition: background .15s ease, transform .05s ease;
+  transition: background .15s ease, transform .05s ease, box-shadow .05s ease;
 }
-.btn-top:active, .btn-primary:active, .btn-secondary:active, .btn-ghost:active { transform: translateY(1px); }
-.btn-primary { background: var(--brand); border-color: var(--brand); color: var(--on-brand); box-shadow: var(--shadow-btn); }
-.btn-primary:hover { background: var(--brand-ink); border-color: var(--brand-ink); }
-.btn-secondary { background: var(--surface); border-color: var(--brand); color: var(--brand-ink); }
-.btn-secondary:hover { background: var(--ok-bg); }
-.btn-ghost { background: transparent; color: var(--ink); }
-.btn-ghost:hover { background: var(--soft); color: var(--brand-ink); }
+.btn-top:hover, .btn-secondary:hover, .subtab:hover { background: var(--soft); }
+.btn-top:active, .btn-primary:active, .btn-secondary:active, .btn-ghost:active, .subtab:active, .pv-btn:active {
+  transform: translateY(2px); box-shadow: none;
+}
+.btn-primary { background: var(--brand); border-color: var(--brand); color: var(--on-brand); box-shadow: 0 2px 0 var(--brand-ink); }
+.btn-primary:hover { background: var(--brand-ink); border-color: var(--brand-ink); box-shadow: 0 2px 0 #1f4330; }
+.btn-secondary { color: var(--brand-ink); }
+.btn-ghost { background: transparent; border-color: transparent; box-shadow: none; color: var(--ink); }
+.btn-ghost:hover { background: var(--soft); border-color: transparent; color: var(--brand-ink); box-shadow: none; }
 .btn-top { padding: 7px 13px; min-height: 40px; }
 .btn-top[aria-pressed="true"] { background: var(--soft-deep); color: var(--brand-ink); font-weight: 600; }
 .subtab { min-height: 38px; padding: 6px 13px; }
@@ -140,14 +144,15 @@ h4 { margin: 12px 0 6px; }
 /* 顶栏无 class 的按钮（设置/大字/AI 对话）也吃同一套胶囊贴纸；
    AI 对话是顶栏唯一实心强调。ver-chip/dp-trigger 用 .top-actions 前缀保证优先级。 */
 .top-actions button {
-  font: inherit; border-radius: 999px; border: 1px solid transparent; background: var(--soft);
+  font: inherit; border-radius: 999px; border: 1px solid var(--line); background: var(--surface);
+  box-shadow: 0 2px 0 var(--line);
   padding: 7px 13px; min-height: 40px; cursor: pointer; color: var(--brand-ink);
-  transition: background .15s ease, transform .05s ease;
+  transition: background .15s ease, transform .05s ease, box-shadow .05s ease;
 }
-.top-actions button:hover { background: var(--soft-deep); }
-.top-actions button:active { transform: translateY(1px); }
-.top-actions #agent-toggle { background: var(--brand); border-color: var(--brand); color: var(--on-brand); box-shadow: var(--shadow-btn); }
-.top-actions #agent-toggle:hover { background: var(--brand-ink); }
+.top-actions button:hover { background: var(--soft); }
+.top-actions button:active { transform: translateY(2px); box-shadow: none; }
+.top-actions #agent-toggle { background: var(--brand); border-color: var(--brand); color: var(--on-brand); box-shadow: 0 2px 0 var(--brand-ink); }
+.top-actions #agent-toggle:hover { background: var(--brand-ink); box-shadow: 0 2px 0 #1f4330; }
 .top-actions #font-toggle[aria-pressed="true"] { background: var(--soft-deep); font-weight: 600; }
 .top-actions .ver-chip { background: transparent; font-variant-numeric: tabular-nums; color: var(--muted); box-shadow: none; }
 .top-actions .ver-chip:hover { color: var(--brand-ink); background: var(--soft); }
@@ -366,11 +371,7 @@ details.form-fold > summary, details.phase-fold > summary { cursor: pointer; min
 .top-actions[data-variant="outline"] button {
   background: var(--surface); border-color: var(--brand); box-shadow: none; color: var(--brand-ink);
 }
-.hero-actions[data-variant="keycap"] .btn-secondary, .hero-actions[data-variant="keycap"] .btn-primary, .hero-actions[data-variant="keycap"] .btn-ghost,
-.top-actions[data-variant="keycap"] button {
-  background: var(--surface); border-color: var(--line); box-shadow: 0 2px 0 var(--line); color: var(--brand-ink);
-}
-.hero-actions[data-variant="keycap"] button:active, .top-actions[data-variant="keycap"] button:active { transform: translateY(2px); box-shadow: none; }
+/* keycap 已于 rc.6 升为默认基础样式；data-variant="keycap" 保留为空操作（可从其他变体切回） */
 .hero-actions[data-variant="jelly"] .btn-secondary, .hero-actions[data-variant="jelly"] .btn-primary,
 .top-actions[data-variant="jelly"] button {
   background: linear-gradient(180deg, #ffffff 0%, var(--ok-bg) 100%); border-color: transparent;
@@ -388,7 +389,7 @@ details.form-fold > summary, details.phase-fold > summary { cursor: pointer; min
 .hero-actions[data-variant="sticker"] button:active, .top-actions[data-variant="sticker"] button:active { transform: translateY(3px); box-shadow: none; }
 
 @media (prefers-reduced-motion: reduce) {
-  .hero-actions[data-variant] button, .top-actions[data-variant] button { transition: none; }
+  .hero-actions[data-variant] button, .top-actions[data-variant] button, .btn-top, .btn-primary, .btn-secondary, .btn-ghost { transition: none; }
 }
 
 /* ---------- 响应式（30 号） ---------- */

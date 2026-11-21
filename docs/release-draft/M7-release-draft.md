@@ -3,14 +3,14 @@
 ## 待执行命令（授权后逐条跑）
 ```bash
 # tag
-git tag v0.2.0-rc.5 && git push origin v0.2.0-rc.5
+git tag v0.2.0-rc.6 && git push origin v0.2.0-rc.6
 # release（gh）——notes 用下文 Release notes
-gh release create v0.2.0-rc.5 release/xyb-community-squamous-cell-skin-cancer-workbench-0.2.0-rc.5.tgz \
-  --title "小鳞宝 SquaPal 0.2.0-rc.5" --notes-file docs/release-draft/release-notes.md
+gh release create v0.2.0-rc.6 release/xyb-community-squamous-cell-skin-cancer-workbench-0.2.0-rc.6.tgz \
+  --title "小鳞宝 SquaPal 0.2.0-rc.6" --notes-file docs/release-draft/release-notes.md
 ```
 
 ## Release notes（草稿正文）
-小鳞宝 SquaPal · 皮肤鳞状细胞癌患者工作台（品牌占位）0.2.0-rc.5（预发布）。
+小鳞宝 SquaPal · 皮肤鳞状细胞癌患者工作台（品牌占位）0.2.0-rc.6（预发布）。
 
 - 三条硬闸门全实现：新建患者档案落库（is_demo=0）、资料目录真入口（双端拒绝清单）、临床试验四段链路（快照 574 条 / 相关 147 / 逐通道终态）。
 - 演示两套合成档案；免疫治疗期化验随访（CTCAE v5.0 绝对界限项对照）；皮损部位档案与高危特征二态标记。
@@ -18,7 +18,7 @@ gh release create v0.2.0-rc.5 release/xyb-community-squamous-cell-skin-cancer-wo
 - 限制：0 患者访谈 / 0 临床审核（如实标注）；chictr_online 通道 FAILED 如实记录；注册状态未核实。
 
 ## sha256（打包存档）
-c1856c73ce322f461961c49076ec0fbc319100c6038b1b4f5a334914b50670f6  release/xyb-community-squamous-cell-skin-cancer-workbench-0.2.0-rc.5.tgz
+590102e3a6dff9160f001850ac0a2ebe3ec898495695e96ce0c96779f8544114  release/xyb-community-squamous-cell-skin-cancer-workbench-0.2.0-rc.6.tgz
 
 ## 冻结说明
 - 本文件只是草稿；任务明确冻结 M7 tag/GitHub Release（无明确授权不发）。
