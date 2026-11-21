@@ -47,6 +47,37 @@
   --font-body: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", system-ui, sans-serif;
   --font-display: "Noto Serif SC", "Songti SC", "STSong", serif;
 }
+/* —— 色调变体（html[data-tone]；默认暖纸=无属性。选择器见看板 hero 卡） —— */
+:root[data-tone="mint"] {
+  --page: #f2f8f3; --surface: #fcfffd; --soft: #e4f1e7; --soft-deep: #d5e7da;
+  --ink: #2e3d33; --muted: #6d8172; --line: #cfe0d4; --scrim: rgba(46, 61, 51, .32);
+  --brand: #3e8058; --brand-ink: #2c5f42; --accent: var(--brand); --action: var(--brand);
+  --ok-bg: #e2f1e6; --warn-bg: #f4f0dd; --danger-bg: #f6e9e2;
+  --s1: #3e8058; --s2: #6aa5c9; --s3: #b3572f; --s4: #c9a227;
+  --shadow-panel: 0 -6px 40px rgba(213, 231, 218, .55);
+  --shadow-drawer: -8px 0 24px rgba(213, 231, 218, .8);
+  --shadow-toast: 0 6px 24px rgba(213, 231, 218, .6);
+}
+:root[data-tone="rose"] {
+  --page: #fbf3f5; --surface: #fffcfd; --soft: #f7e9ec; --soft-deep: #efd9de;
+  --ink: #463a3f; --muted: #928089; --line: #ecd6db; --scrim: rgba(70, 58, 63, .32);
+  --brand: #b0576f; --brand-ink: #8a3f55; --accent: var(--brand); --action: var(--brand);
+  --ok-bg: #e8f3ea; --warn-bg: #f7f0dd; --danger-bg: #f7e8dd;
+  --s1: #b0576f; --s2: #6aa5c9; --s3: #b3572f; --s4: #c9a227;
+  --shadow-panel: 0 -6px 40px rgba(239, 217, 222, .55);
+  --shadow-drawer: -8px 0 24px rgba(239, 217, 222, .8);
+  --shadow-toast: 0 6px 24px rgba(239, 217, 222, .6);
+}
+:root[data-tone="lilac"] {
+  --page: #f8f6fb; --surface: #fefcfe; --soft: #efeaf6; --soft-deep: #e2dbf0;
+  --ink: #3a3444; --muted: #857c93; --line: #ded5ec; --scrim: rgba(58, 52, 68, .32);
+  --brand: #7d5ba6; --brand-ink: #5d4380; --accent: var(--brand); --action: var(--brand);
+  --ok-bg: #e8f3ea; --warn-bg: #f7f0dd; --danger-bg: #f7e8dd;
+  --s1: #7d5ba6; --s2: #6aa5c9; --s3: #b3572f; --s4: #c9a227;
+  --shadow-panel: 0 -6px 40px rgba(226, 219, 240, .55);
+  --shadow-drawer: -8px 0 24px rgba(226, 219, 240, .8);
+  --shadow-toast: 0 6px 24px rgba(226, 219, 240, .6);
+}
 * { box-sizing: border-box; }
 html, body { margin: 0; padding: 0; }
 body {
@@ -309,6 +340,7 @@ details.form-fold > summary, details.phase-fold > summary { cursor: pointer; min
 }
 .sp-chip:hover { border-color: var(--brand); }
 .sp-chip[aria-pressed="true"] { background: var(--brand); border-color: var(--brand); color: var(--on-brand); font-weight: 600; }
+.sp-sep { width: 1px; align-self: stretch; background: var(--line); margin: 0 4px; }
 
 /* ---------- 临床研究 ---------- */
 .trial-pipeline-note { font-size: 13px; color: var(--muted); margin-bottom: var(--gap); }
