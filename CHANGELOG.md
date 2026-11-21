@@ -1,3 +1,9 @@
+## 0.2.0-rc.17（2026-11-21 · 真机修复⑥：UI 单文件化）
+
+- 真机三轮证据链（激活✓→health✓→**子资源丢失**）：[scc-serve] 日志实证 7 个资源浏览器只请求 3 个（style.css/demo-data.js/primer.js 200，primer.css/primer-data.js/trial-match.js/app.js 从未发起）——宿主 iframe 加载层丢子资源请求。
+- 修复：**public/index.html 单文件化**（migrate-public 组装：2 style + 5 script 全内联，JS 内容转义 </script> 防解析器提前闭合）——零子资源请求，该问题类消灭。原型保持多文件（单一事实源）。
+- check-version-literal 升级：单文件形态下 version 全扫、date 只查非 script 区（内联内容的日期是演示语料/来源行，不是版本字面量）；demo 种子块打 inline-begin/end 标记。
+- 回归：CHAIN=0 · 数值自检 24/24 · 探针全绿。
 ## 0.2.0-rc.16（2026-11-21 · 真机修复⑤：单注册 + 请求日志）
 
 - 用户重启后激活成功、health 通、但其余路由 404——与 behcet 生产形态比对：我多注册了一个 exact /health，疑似与 prefix 注册在宿主路由表互相遮蔽。合并为**单 prefix 注册**（behcet 同款）。

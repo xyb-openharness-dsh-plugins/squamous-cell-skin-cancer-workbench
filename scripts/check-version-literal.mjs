@@ -58,10 +58,17 @@ function scanLiterals(source) {
 }
 
 const hasPlaceholder = html.includes('__VERSION_DISPLAY__') || html.includes('__VERSION__')
-const hits = scanLiterals(html)
+/* 单文件内联形态（rc.17 起 index.html 内联全部脚本）：date 字面量只查非 script 区——
+   内联脚本里的日期是演示语料/来源行（内容），不是版本字面量；version 字面量仍全扫。 */
+function maskInlineScripts(source) {
+  return source.replace(/<script[\s\S]*?<\/script>/g, (m) => m.replace(/[^\n]/g, ''))
+}
+const versionHits = scanLiterals(html).filter((h) => h.versions.length)
+const dateHits = scanLiterals(maskInlineScripts(html)).filter((h) => h.dates.length)
+const hits = [...versionHits, ...dateHits].sort((a, b) => a.line - b.line)
 
 if (hasPlaceholder) {
-  /* 约定 A：占位符约定 —— 页面不许有任何写死的版本/日期 */
+  /* 约定 A：占位符约定 —— 页面不许有任何写死的版本（全扫）/日期（非 script 区） */
   for (const h of hits) {
     problems.push(`public/index.html:${h.line} 写死了${h.versions.length ? '版本 ' + h.versions.join(',') : ''}${h.dates.length ? '日期 ' + h.dates.join(',') : ''} → 应改用 __VERSION_DISPLAY__ / __BUILD_DATE__ 占位`)
   }

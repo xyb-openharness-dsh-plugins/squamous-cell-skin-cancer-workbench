@@ -70,23 +70,49 @@ const BOOT_BLOCK = `
   });
 })();`;
 
-/* 3. 静态资源 cache-busting：原型挂 ?v=<rc>，public 改 ?v=__VERSION_DISPLAY__（server 注入）——
-      升版即失效，杜绝「标签页开着不刷新拿旧 CSS」的静默分叉（2026-11-21 用户实测踩到）。 */
-const CACHE_OLD = re => new RegExp('(href="(style|primer)\.css|src="(demo-data|primer-data|primer|trial-match|app)\.js)\?v=[^"]*"', 'g');
 function migrateIndex(s) {
   return s
     .replace(TITLE_OLD, TITLE_NEW)
-    .replace(BAR_OLD, BAR_NEW)
-    .replace(CACHE_OLD(), '$1?v=__VERSION_DISPLAY__');
+    .replace(BAR_OLD, BAR_NEW);
 }
 
 function migrateApp(s) {
   return s.replace(APPVER_OLD, APPVER_NEW) + BOOT_BLOCK;
 }
 
+/* 单文件组装：宿主 iframe 加载层会丢子资源请求（rc.14-16 三轮实测：7 个资源只到 3 个，
+   [scc-serve] 日志实证），index.html 内联全部 css/js——零子资源请求，问题类消灭。
+   原型保持多文件（单一事实源）；public 的散件仍产出（ui-parity 兼容），但 index.html 不再引用。 */
+/* 内联 JS 时转义 </script>：内容里的注释（如 primer.js 用法示例）含字面 </script> 会让
+   HTML 解析器提前闭合脚本块——解析错乱、后续脚本全丢（rc.17 实测）。标准做法 <\/script>。 */
+function inlineJs(content) {
+  return content.replace(/<\/script>/gi, '<\\/script>');
+}
+
+function assembleInline() {
+  const read = (f) => readFileSync(join(SRC, f), 'utf8');
+  let html = migrateIndex(read('index.html'));
+  html = html.replace(/<link rel="stylesheet" href="style\.css[^"]*">/, '<style>\n' + read('style.css') + '\n</style>');
+  html = html.replace(/<link rel="stylesheet" href="primer\.css[^"]*">/, '<style>\n' + read('primer.css') + '\n</style>');
+  const scripts = { 'demo-data.js': '', 'primer-data.js': '', 'primer.js': '', 'trial-match.js': '' };
+  for (const f of Object.keys(scripts)) {
+    html = html.replace(new RegExp('<script src="' + f.replace(/\./g, '\\.') + '[^"]*"></script>'), '<script>\n' + inlineJs(read(f)) + '\n</script>');
+  }
+  /* demo 种子内联块打标记：check-version-literal 跳过该区间（合成示例日期不是版本字面量） */
+  html = html.replace('<script>\n' + inlineJs(read('demo-data.js')) + '\n</script>',
+    '<script>/* demo-data:inline-begin */\n' + inlineJs(read('demo-data.js')) + '\n/* demo-data:inline-end */\n</script>');
+  const appContent = inlineJs(migrateApp(read('app.js')));
+  html = html.replace(/<script src="app\.js[^"]*"><\/script>/, '<script>\n' + appContent + '\n</script>');
+  /* 残留检查只匹配带 ?v= 的真实引用形态（primer.js 用法注释里的示例标签不算） */
+  if (/src="(demo-data|primer-data|primer|trial-match|app)\.js\?v=/.test(html) || /href="(style|primer)\.css\?v=/.test(html)) {
+    throw new Error('内联失败：index.html 仍引用外部资源');
+  }
+  return html;
+}
+
 export function expected(name) {
+  if (name === 'index.html') return assembleInline();
   const src = readFileSync(join(SRC, name), 'utf8');
-  if (name === 'index.html') return migrateIndex(src);
   if (name === 'app.js') return migrateApp(src);
   throw new Error('unexpected file: ' + name);
 }
