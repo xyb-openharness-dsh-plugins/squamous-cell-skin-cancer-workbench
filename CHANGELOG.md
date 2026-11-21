@@ -1,3 +1,8 @@
+## 0.2.0-rc.14（2026-11-21 · 真机修复④：版本占位符注入）
+
+- 用户真机截图文本显示裸 `__VERSION_DISPLAY__/__BUILD_DATE__`——migrate-public 留了占位但 server 静态服务**漏写注入**。
+- 修复：resolveStatic 对 text/html、javascript 注入版本与构建日期；test/server 补注入断言（html+app.js 双点）。
+- BOOT_BLOCK 失败原因上状态栏（远程可诊断：状态栏会写明 bootstrap 失败的真实 HTTP 状态）。
 ## 0.2.0-rc.13（2026-11-21 · 真机激活修复③：/ui/ 尾斜杠入口）
 
 - 用户重启 Desktop 后**激活成功**（外壳渲染、健康检查拿到 rc.12），业务 iframe 404：外壳 iframe src=UI_ENTRY（`/ui/` 带尾斜杠），静态处理器只映射了裸 `/ui` → rel='' 把 publicDir 当文件 → 404。

@@ -63,6 +63,9 @@ const BOOT_BLOCK = `
     }
     console.info('[workbench] 已切换到本机数据库数据（' + window.DEMO_DATA.order.length + ' 个档案）')
   }).catch(function (e) {
+    var reason = '演示数据（bootstrap 不可用：' + String((e && e.message) || e) + '）'
+    var st = document.getElementById('topbar-status')
+    if (st) st.textContent = '本页数据来源：' + reason
     console.warn('[workbench] bootstrap 不可用，继续使用演示数据：', String((e && e.message) || e))
   });
 })();`;

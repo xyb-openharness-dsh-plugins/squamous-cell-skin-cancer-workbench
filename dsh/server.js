@@ -39,7 +39,7 @@ function readBody(req, res, callback) {
   req.on('error', () => { if (!aborted) sendJson(res, 400, { ok: false, error: '请求读取失败' }) })
 }
 
-function resolveStatic(publicDir, urlPath) {
+function resolveStatic(publicDir, urlPath, inject) {
   const rel = normalize(decodeURIComponent(urlPath)).replace(/^([/\\])+/, '')
   const full = join(publicDir, rel)
   if (!full.startsWith(join(publicDir) + sep) && full !== join(publicDir)) return null
@@ -47,11 +47,22 @@ function resolveStatic(publicDir, urlPath) {
   const types = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.json': 'application/json; charset=utf-8', '.png': 'image/png', '.svg': 'image/svg+xml', '.ico': 'image/x-icon' }
   const ext = full.split('.').pop().toLowerCase()
   const type = types[ext.startsWith('.') ? ext : '.' + ext] ?? 'application/octet-stream'
-  return { body: readFileSync(full), type }
+  let body = readFileSync(full)
+  /* migrate-public 留下的版本/构建占位符在此注入（.html/.js；__BUILD_DATE__ 缺省取服务启动日） */
+  if (inject && (type.startsWith('text/') || type.includes('javascript'))) {
+    const text = body.toString('utf8')
+    if (text.includes('__VERSION_DISPLAY__') || text.includes('__BUILD_DATE__')) {
+      body = Buffer.from(text
+        .replaceAll('__VERSION_DISPLAY__', 'v' + (inject.version ?? ''))
+        .replaceAll('__BUILD_DATE__', inject.buildDate ?? ''), 'utf8')
+    }
+  }
+  return { body, type }
 }
 
-export function createHandler({ services, publicDir, version, auth, prefix = '' }) {
+export function createHandler({ services, publicDir, version, auth, prefix = '', buildDate }) {
   const PREFIX = prefix.replace(/\/+$/, '')
+  const INJECT = { version, buildDate: buildDate || new Date().toISOString().slice(0, 10) }
   return function handler(req, res) {
     const url = new URL(req.url, 'http://localhost')
     let path = url.pathname
@@ -74,7 +85,7 @@ export function createHandler({ services, publicDir, version, auth, prefix = '' 
       let rel = (path === '/ui' || path === '/ui/') ? 'index.html' : path.slice('/ui/'.length)
       if (rel === '') rel = 'index.html'
       else if (rel.endsWith('/')) rel = rel + 'index.html'
-      const file = resolveStatic(publicDir, rel)
+      const file = resolveStatic(publicDir, rel, INJECT)
       if (!file) { res.writeHead(404, { 'content-type': 'text/plain; charset=utf-8' }); return res.end('404 not found（未知路径不回 index.html）') }
       res.writeHead(200, { 'content-type': file.type, 'cache-control': 'no-store' })
       return res.end(file.body)

@@ -113,6 +113,17 @@ test('静态 UI：存在文件回 200；缺失 404 纯文本（不把 index.html
   handler(mockReq('GET', '/ui/'), res)
   assert.equal(res.statusCode, 200)
   assert.ok(String(res.headers['content-type']).includes('text/html'))
+
+  /* migrate-public 占位符必须由静态服务注入（真机曾显示裸 __VERSION_DISPLAY__） */
+  res = mockRes()
+  handler(mockReq('GET', '/ui/index.html'), res)
+  const html = res.body.toString('utf8')
+  assert.ok(!html.includes('__VERSION_DISPLAY__'), 'html 占位符已注入')
+  assert.ok(html.includes('v0.2.0-rc'), 'html 注入了版本号')
+  res = mockRes()
+  handler(mockReq('GET', '/ui/app.js'), res)
+  const appjs = res.body.toString('utf8')
+  assert.ok(!appjs.includes('__VERSION_DISPLAY__'), 'app.js 占位符已注入')
 })
 
 function await_import_path() {
