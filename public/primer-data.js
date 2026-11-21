@@ -20,7 +20,7 @@ window.DISEASE_PRIMER = {
         '与"黑色素瘤"是两种不同的病：治疗方法与随访思路不同，本台只覆盖皮肤鳞癌。'
       ],
       sources: [
-        { org: 'NCCN', doc: 'Squamous Cell Skin Cancer（患者版与临床版目录）', version: '2.2025', secondary: true, url: 'https://www.nccn.org/guidelines/category-1' },
+        { org: 'NCCN', doc: 'Squamous Cell Skin Cancer（患者版与临床版目录）', version: '1.2027（2026-11-21 官网核实）', secondary: true, url: 'https://www.nccn.org/guidelines/category-1' },
         { org: 'AJCC', doc: 'Cancer Staging Manual, 8th ed.（皮肤鳞癌章节）', version: '2017', secondary: true, nolink: true, note: '题录；官网仅栏目页，未取得章节原文' },
         { org: 'WHO', doc: 'Skin Tumours 分类（第 5 版皮肤肿瘤分册）', version: '2023', secondary: true, url: 'https://publications.iarc.who.int/' }
       ]
@@ -32,12 +32,12 @@ window.DISEASE_PRIMER = {
       table: {
         head: ['机构', '文件', '版本 / 年份', '原件状态', '本台的用途'],
         rows: [
-          ['NCCN', 'Squamous Cell Skin Cancer', '2.2025',
-            { text: '未取得原件：题录（据目录页整理）', nolink: true, note: 'NCCN 全文需注册；本台据公开目录页整理' },
+          ['NCCN', 'Squamous Cell Skin Cancer', '1.2027（2026-11-21 官网核实）',
+            { text: '未取得原件：官方详情页已核（版本 1.2027）', nolink: true, note: 'NCCN 全文需注册；近版更新含高危 cSCC 辅助 cemiplimab 推荐' },
             '高危特征名词边界、治疗路径与随访建议的出处'],
-          ['中国', '皮肤鳞状细胞癌诊疗专家共识（版本核实中）', '待核',
-            { text: '未取得原件：版本核实中', nolink: true, note: '版本核实中，未取得前不引用具体数值' },
-            '中文术语与随访表述的对照'],
+          ['中国', '中国皮肤鳞状细胞癌诊疗指南（2026版）', '2026',
+            { text: '题录已核实：中华皮肤科杂志', kind: 'fulltext', url: 'https://doi.org/10.35541/cjd.20250707' },
+            '中文术语、随访表述与治疗路径（含免疫/靶向/新辅助纳入）的出处'],
           ['AJCC', 'Cancer Staging Manual, 8th ed.', '2017',
             { text: '未取得原件：题录', nolink: true, note: '纸质手册未取得；分期名词以医生告知为准' },
             'T/N/M 名词表（患者可读表述，不自动分期）'],
@@ -66,7 +66,7 @@ window.DISEASE_PRIMER = {
           '区域灌注（MAAI）：针对肢体局部晚期或复发病灶的局部治疗手段，在国内少数中心开展。'
         ] },
         { label: '全身治疗', points: [
-          '免疫检查点抑制剂（PD-1/PD-L1 类）：用于局部晚期或转移性皮肤鳞癌的研究与治疗场景。',
+          '免疫检查点抑制剂（PD-1/PD-L1 类）：用于局部晚期或转移性皮肤鳞癌的研究与治疗场景；以 cemiplimab 为例——FDA 2018-09 批准晚期 CSCC、2025-10 批准高危 cSCC 辅助治疗（境外信息），国内以 NMPA 公示为准。',
           '药物在国内的获批状态以国家药监局（NMPA）批准信息为准——本台正在核实并会如实标注，不以境外审批推断国内可及。'
         ] },
         { label: '光防护与二级预防', points: [
@@ -75,7 +75,7 @@ window.DISEASE_PRIMER = {
       ],
       sources: [
         { org: 'NCCN', doc: 'Squamous Cell Skin Cancer 2.2025（题录）', secondary: true, url: 'https://www.nccn.org/guidelines/category-1' },
-        { org: 'NMPA', doc: '药品批准信息公示', secondary: true, url: 'https://www.nmpa.gov.cn/' },
+        { org: 'NMPA', doc: '药品批准信息公示（2026-11-21 检索：cemiplimab 未检索到国内获批记录）', secondary: true, url: 'https://www.nmpa.gov.cn/' },
         { org: '中国共识', doc: '皮肤鳞状细胞癌诊疗专家共识（版本待核）', secondary: true, nolink: true, note: '版本核实中' }
       ]
     },
@@ -85,7 +85,8 @@ window.DISEASE_PRIMER = {
       intro: '只列已发生的公开事实（附时间线），不预测、不承诺。',
       points: [
         '2020 年前后：免疫检查点抑制剂在局部晚期/转移性皮肤鳞癌的关键研究结果发表，境外监管机构先后批准相关适应证（境外信息，不等于国内获批）。',
-        '2024–2025：NCCN 皮肤鳞癌指南按季度持续修订（当前题录版本 2.2025）；高危特征定义与分子标志物研究持续更新。',
+        '2024–2025：NCCN 皮肤鳞癌指南持续修订（2026-11-21 官网核实当前为 1.2027），并把辅助 cemiplimab 纳入高危 cSCC 推荐；FDA 2025-10 批准其辅助治疗适应证（境外信息）。',
+        '2026：国内《中国皮肤鳞状细胞癌诊疗指南（2026版）》发布（2021 专家共识的系统升级，中华皮肤科杂志 DOI 10.35541/cjd.20250707）——中文规范从共识升级为指南。',
         '国内：针对皮肤鳞癌的多中心研究与登记研究数量在增加——可在本台「临床研究」页查看已采集的快照（snapshotDate 以 manifest 为准）。'
       ],
       sources: [

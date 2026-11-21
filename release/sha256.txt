@@ -1,1 +1,1 @@
-df66a3c8784bbde3ec1c60c16c816ec34037076629d6e3fbdafd1a1351f84971  release/xyb-community-squamous-cell-skin-cancer-workbench-0.2.0-rc.10.tgz
+b144c53f4ad7e8b7a657015e22d5f770b23042a47283e71efac48860710c891e  release/xyb-community-squamous-cell-skin-cancer-workbench-0.2.0-rc.11.tgz
