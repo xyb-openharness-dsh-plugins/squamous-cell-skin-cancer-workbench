@@ -64,10 +64,14 @@ const BOOT_BLOCK = `
   });
 })();`;
 
+/* 3. 静态资源 cache-busting：原型挂 ?v=<rc>，public 改 ?v=__VERSION_DISPLAY__（server 注入）——
+      升版即失效，杜绝「标签页开着不刷新拿旧 CSS」的静默分叉（2026-11-21 用户实测踩到）。 */
+const CACHE_OLD = re => new RegExp('(href="(style|primer)\.css|src="(demo-data|primer-data|primer|trial-match|app)\.js)\?v=[^"]*"', 'g');
 function migrateIndex(s) {
   return s
     .replace(TITLE_OLD, TITLE_NEW)
-    .replace(BAR_OLD, BAR_NEW);
+    .replace(BAR_OLD, BAR_NEW)
+    .replace(CACHE_OLD(), '$1?v=__VERSION_DISPLAY__');
 }
 
 function migrateApp(s) {

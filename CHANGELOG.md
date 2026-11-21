@@ -1,3 +1,8 @@
+## 0.2.0-rc.8（2026-11-21 · 静态资源 cache-busting）
+
+- 用户标签页长期开着、`#view=` 同文档跳转不重拉 CSS → 页面停在旧样式（rc.4 贴纸），新 keycap/变体全看不到。
+- 修复：原型与 public 的全部静态资源（2 css + 5 js）挂 `?v=<版本>`；public 由 server 注入 `__VERSION_DISPLAY__`——**升版即自动失效缓存**。升版固定动作新增：index.html 的 ?v= 同步。
+- migrate-public 白名单替换点 +1（CACHE_OLD 正则），ui-parity 覆盖。
 ## 0.2.0-rc.7（2026-11-21 · 变体全量可切）
 
 - 补 data-variant="paper"（A）变体块：A–F 六种按钮效果全部可切，keycap（C）保持默认。
