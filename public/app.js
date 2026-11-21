@@ -635,6 +635,11 @@
       '<button type="button" class="btn-secondary" data-open="labs">化验记录整页</button>' +
       '<button type="button" class="btn-secondary" data-open="chart">一图秀整页</button>' +
       aiBtn('看板') + '</div>' +
+      '<div class="style-picker" data-style-picker aria-label="按钮风格预览（原型演示控件）"><span class="sp-label">按钮风格预览：</span>' +
+      [['A','paper','暖纸'],['B','outline','白瓷'],['C','keycap','键帽'],['D','jelly','果冻'],['E','brush','手绘'],['F','sticker','贴纸']].map(function (o) {
+        return '<button type="button" class="sp-chip" data-variant-btn="' + o[1] + '" aria-pressed="' + (o[1] === 'keycap' ? 'true' : 'false') + '">' + o[0] + ' ' + o[2] + '</button>'
+      }).join('') +
+      '<span class="muted">点选即时切换全站按钮（原型演示控件，正式版固化所选风格）</span></div>' +
       '<p class="demo-note">' + esc(p.demoNote || '合成示例') + ' · 数据为合成示例，未连接宿主</p></section>' +
       '<section class="paired"><div class="card"><h2>表达面（感受与行为）' + (pv2 ? ' <span class="muted">共 ' + (feelings.length + behaviors.length) + ' 条中私密 ' + pv2 + ' 条，已按默认出口排除</span>' : '') + '</h2>' +
       (feelings.filter(function (f) { return !f.isPrivate }).slice(-2).map(function (f) { return '<p class="feel">“' + esc(f.mood || '') + '” · ' + esc(fmtDate(f.date)) + ' · ' + esc(f.detail || '') + '</p>' }).join('') || '<p class="muted">暂无公开的感受记录</p>') +
@@ -1118,6 +1123,14 @@
     if (e.key === 'Enter' && e.target && e.target.id === 'splitter') { /* noop */ }
   })
 
+  document.addEventListener('click', function (e) {
+    var chip = e.target.closest('[data-variant-btn]')
+    if (!chip) return
+    var v = chip.getAttribute('data-variant-btn')
+    $$('.hero-actions, .top-actions').forEach(function (c) { c.setAttribute('data-variant', v) })
+    $$('[data-variant-btn]').forEach(function (b) { b.setAttribute('aria-pressed', String(b === chip)) })
+    toast('按钮风格预览：' + v + '（正式版按你选的固化）', 'info')
+  })
   function handleAction(act, el, e) {
     switch (act) {
       case 'nav': state.view = el.getAttribute('data-view'); state.sub = null; render(); break
@@ -1644,6 +1657,9 @@
    宿主形态的目录选择/AI 对话由外壳接管；本页演示态 AI 坞保留（宿主形态无碍，只是备用入口）。 */
 ;(function () {
   if (location.protocol === 'file:') return; /* 独立双击打开：走演示态，页面已明说未接通 */
+  /* 开发版风格已固化：移除原型的「按钮风格预览」演示控件 */
+  var spEl = document.querySelector('[data-style-picker]')
+  if (spEl && spEl.parentNode) spEl.parentNode.removeChild(spEl)
   window.SCC_API_BASE = ''; /* 开发版显式开同源 API（原型文件本身恒演示态，此处是唯一注入点） */
   var slug = 'squamous-cell-skin-cancer-workbench'
   fetch('/api/' + slug + '/bootstrap').then(function (r) {

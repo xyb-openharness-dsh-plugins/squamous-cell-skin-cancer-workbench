@@ -37,6 +37,9 @@ const BOOT_BLOCK = `
    宿主形态的目录选择/AI 对话由外壳接管；本页演示态 AI 坞保留（宿主形态无碍，只是备用入口）。 */
 ;(function () {
   if (location.protocol === 'file:') return; /* 独立双击打开：走演示态，页面已明说未接通 */
+  /* 开发版风格已固化：移除原型的「按钮风格预览」演示控件 */
+  var spEl = document.querySelector('[data-style-picker]')
+  if (spEl && spEl.parentNode) spEl.parentNode.removeChild(spEl)
   window.SCC_API_BASE = ''; /* 开发版显式开同源 API（原型文件本身恒演示态，此处是唯一注入点） */
   var slug = 'squamous-cell-skin-cancer-workbench'
   fetch('/api/' + slug + '/bootstrap').then(function (r) {
