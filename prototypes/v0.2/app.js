@@ -261,6 +261,10 @@
   }
 
   /* ================= 状态 ================= */
+  /* 风格预览选择器（按钮效果 A–F + 色调）：仅原型 demo 确认阶段显示；
+     migrate-public 构建开发版时置 false 并断言产物无选择器 —— 定稿后开发版不得出现。 */
+  var SHOW_STYLE_PICKER = true
+
   var PAGES = [
     { key: 'home', name: '看板' },
     { key: 'lesions', name: '皮损' },
@@ -635,7 +639,7 @@
       '<button type="button" class="btn-secondary" data-open="labs">化验记录整页</button>' +
       '<button type="button" class="btn-secondary" data-open="chart">一图秀整页</button>' +
       aiBtn('看板') + '</div>' +
-      '<div class="style-picker" data-style-picker aria-label="风格预览（原型演示控件）"><span class="sp-label">按钮效果：</span>' +
+(SHOW_STYLE_PICKER ? '<div class="style-picker" data-style-picker aria-label="风格预览（原型演示控件）"><span class="sp-label">按钮效果：</span>' +
       [['A','paper','暖纸'],['B','outline','白瓷'],['C','keycap','键帽'],['D','jelly','果冻'],['E','brush','手绘'],['F','sticker','贴纸']].map(function (o) {
         return '<button type="button" class="sp-chip" data-variant-btn="' + o[1] + '" aria-pressed="' + (o[1] === 'keycap' ? 'true' : 'false') + '">' + o[0] + ' ' + o[2] + '</button>'
       }).join('') +
@@ -643,7 +647,7 @@
       [['','暖纸'],['mint','淡绿'],['rose','淡粉'],['lilac','淡紫']].map(function (o) {
         return '<button type="button" class="sp-chip" data-tone-btn="' + o[0] + '" aria-pressed="' + (o[0] === '' ? 'true' : 'false') + '">' + o[1] + '</button>'
       }).join('') +
-      '<span class="muted">点选即时预览（原型演示控件，正式版固化所选风格）</span></div>' +
+      '<span class="muted">点选即时预览（原型演示控件，正式版固化所选风格）</span></div>' : '') +
       '<p class="demo-note">' + esc(p.demoNote || '合成示例') + ' · 数据为合成示例，未连接宿主</p></section>' +
       '<section class="paired"><div class="card"><h2>表达面（感受与行为）' + (pv2 ? ' <span class="muted">共 ' + (feelings.length + behaviors.length) + ' 条中私密 ' + pv2 + ' 条，已按默认出口排除</span>' : '') + '</h2>' +
       (feelings.filter(function (f) { return !f.isPrivate }).slice(-2).map(function (f) { return '<p class="feel">“' + esc(f.mood || '') + '” · ' + esc(fmtDate(f.date)) + ' · ' + esc(f.detail || '') + '</p>' }).join('') || '<p class="muted">暂无公开的感受记录</p>') +

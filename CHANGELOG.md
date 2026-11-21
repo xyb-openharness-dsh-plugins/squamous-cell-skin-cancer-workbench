@@ -1,3 +1,8 @@
+## 0.2.0-rc.20（2026-11-21 · 风格选择器不进开发版）
+
+- 用户规则：按钮效果 / 色调选择器**只在 demo 确认阶段**存在，定稿后开发版不需要。已写入 AGENTS.md（本仓开发规则）。
+- 实现方式升级：运行时 `querySelector(...).remove()` 改为**构建期剔除**——原型 `var SHOW_STYLE_PICKER = true`，migrate-public 置 `false`；`expected('app.js')` 断言产物含 false、不含 true；test/ui-parity 双向断言（原型 true / 开发版 false）。
+- 原型保留选择器（M2 与用户确认用）；开发版与装机形态不出现。
 ## 0.2.0-rc.19（2026-11-21 · 回退单文件化 + GT 对比结论）
 
 - **GT 对比结论（用户要求）**：GT `public/index.html` 用 7 个**普通子资源**（`href="style.css"` 等，无查询串），真机正常（GT LESSONS L152 记录用户在真机设置页填 MinerU Token）。→ 宿主 iframe **不丢子资源**，rc.17 的「单文件化」是基于错误归因的偏离，**已回退为多文件**（家族 69 仓 + GT 一致）。

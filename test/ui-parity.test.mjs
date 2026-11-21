@@ -21,6 +21,14 @@ test('public 六件逐字节复制 + 两件仅白名单替换', () => {
   }
 })
 
+test('开发版不含风格选择器（demo 确认专用，定稿后必须关闭）', () => {
+  const app = readFileSync(join(ROOT, 'public/app.js'), 'utf8')
+  assert.ok(app.includes('var SHOW_STYLE_PICKER = false'), 'SHOW_STYLE_PICKER 必须为 false')
+  assert.ok(!/var SHOW_STYLE_PICKER = true/.test(app), '不许残留 true（选择器会在开发版出现）')
+  const proto = readFileSync(join(ROOT, 'prototypes/v0.2/app.js'), 'utf8')
+  assert.ok(proto.includes('var SHOW_STYLE_PICKER = true'), '原型保留选择器（demo 确认用）')
+})
+
 test('开发版替换点真实生效（noindex + 版本占位 + bootstrap 块）', () => {
   const html = readFileSync(join(ROOT, 'public/index.html'), 'utf8')
   assert.ok(html.includes('noindex,nofollow'), 'noindex')

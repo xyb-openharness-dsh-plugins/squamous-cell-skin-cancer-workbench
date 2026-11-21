@@ -37,9 +37,6 @@ const BOOT_BLOCK = `
    宿主形态的目录选择/AI 对话由外壳接管；本页演示态 AI 坞保留（宿主形态无碍，只是备用入口）。 */
 ;(function () {
   if (location.protocol === 'file:') return; /* 独立双击打开：走演示态，页面已明说未接通 */
-  /* 开发版风格已固化：移除原型的「按钮风格预览」演示控件 */
-  var spEl = document.querySelector('[data-style-picker]')
-  if (spEl && spEl.parentNode) spEl.parentNode.removeChild(spEl)
   window.SCC_API_BASE = ''; /* 开发版显式开同源 API（原型文件本身恒演示态，此处是唯一注入点） */
   var slug = 'squamous-cell-skin-cancer-workbench'
   fetch('/api/' + slug + '/bootstrap').then(function (r) {
@@ -76,8 +73,12 @@ function migrateIndex(s) {
     .replace(BAR_OLD, BAR_NEW);
 }
 
+const PICKER_ON = 'var SHOW_STYLE_PICKER = true';
+const PICKER_OFF = 'var SHOW_STYLE_PICKER = false';
 function migrateApp(s) {
-  return s.replace(APPVER_OLD, () => APPVER_NEW) + BOOT_BLOCK;
+  /* 风格选择器只在原型 demo 确认阶段存在：开发版构建期置 false（并在 expected 里断言） */
+  if (!s.includes(PICKER_ON)) throw new Error('migrate-public: 未找到 SHOW_STYLE_PICKER 开关（原型已改？）');
+  return s.replace(PICKER_ON, () => PICKER_OFF).replace(APPVER_OLD, () => APPVER_NEW) + BOOT_BLOCK;
 }
 
 /* 多文件形态（rc.19 回退）：rc.17 单文件化基于错误归因——「子资源只到 3 个」其实是我方
@@ -93,7 +94,13 @@ function assembleInline() {
 export function expected(name) {
   if (name === 'index.html') return assembleInline();
   const src = readFileSync(join(SRC, name), 'utf8');
-  if (name === 'app.js') return migrateApp(src);
+  if (name === 'app.js') {
+    const out = migrateApp(src);
+    /* 闸门：开发版产物不得含风格选择器开关为 true 或控件引用（定稿后开发版无选择器） */
+    if (/var SHOW_STYLE_PICKER = true/.test(out)) throw new Error('开发版仍开启风格选择器（SHOW_STYLE_PICKER 应为 false）');
+    if (!out.includes(PICKER_OFF)) throw new Error('开发版缺少 SHOW_STYLE_PICKER = false 开关');
+    return out;
+  }
   throw new Error('unexpected file: ' + name);
 }
 

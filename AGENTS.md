@@ -23,6 +23,13 @@ node scripts/check-install.mjs    # 打印它认了哪个 app、哪个 Harness�
 - **没装 DSH Desktop**：当场停下，把 <https://www.dshdesktop.com/> 给用户（对应平台的安装包），装完**启动一次**（首次启动才生成 Harness 与 `state.json`）再继续。不许拿 dev server、`~/.dsh`、DeepSeek Harness 顶替，也不许把这一步写成“已验证”。
 - **交付措辞**：`check` 绿 / tgz 打出来 / 代码 push **都不等于装上**。只有目标 profile 的 `dependencies` 有本包、`dsh.profile.bundles` 有本包名、重启后列表能打开，才算装机；没跑过就写“未验证”。
 
+## 风格：demo 确认专用控件不进开发版
+
+- 原型（prototypes/）可显示「按钮效果 A–F / 色调 暖纸·淡绿·淡粉·淡紫」风格预览选择器，**仅用于 M2 与用户确认风格**。
+- 风格定稿后，**开发版（public/ 与装机形态）不得出现该选择器**：由 `scripts/migrate-public.mjs` 在构建期把 `var SHOW_STYLE_PICKER = true` 置为 `false`，并在 `expected('app.js')` 断言产物含 `false`、不含 `true`；测试 `test/ui-parity.test.mjs` 双向断言（原型 true / 开发版 false）。
+- 禁止用运行时 `querySelector(...).remove()` 隐藏（脆弱且用户可见闪烁）；必须构建期剔除。
+- 固化后的风格值写进 docs/UI-DESIGN.md 与 docs/PROTOTYPE-REVIEW.md（确认人/日期/范围），选择器不再作为交付物。
+
 ## 每次开始
 
 1. 先读 README、当前任务/交接、相关 spec；检查 `git status --short`。保留已有未提交修改。
