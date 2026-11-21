@@ -37,6 +37,8 @@
   --gap: 14px;
   --nav-w: 236px;
   --border-warm: 1px solid var(--line);
+  --soft-deep: #ece5d4;
+  --shadow-btn: 0 2px 8px rgba(74, 124, 89, .3);
   /* —— 暖阴影（禁纯黑纯灰：只给浮层） —— */
   --shadow-panel: 0 -6px 40px rgba(232, 224, 208, .55);
   --shadow-drawer: -8px 0 24px rgba(232, 224, 208, .8);
@@ -117,18 +119,41 @@ h4 { margin: 12px 0 6px; }
 .breadcrumb b { color: var(--brand-ink); }
 .topbar-status { flex: 1; min-width: 0; font-size: 13px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .top-actions { display: flex; gap: 8px; align-items: center; flex-wrap: nowrap; }
-.btn-top, .btn-primary, .btn-secondary, .btn-ghost {
-  font: inherit; border-radius: 12px; border: var(--border-warm); background: var(--surface);
-  padding: 8px 12px; min-height: 42px; cursor: pointer; color: var(--ink);
+/* 动作全胶囊（taste：一种圆角风格）+ 三级层级：
+   主=实心草木绿（每屏唯一）/ 次=暖纸贴纸（solid soft，无框）/ 幽灵=透明+暖 hover */
+.btn-top, .btn-primary, .btn-secondary, .btn-ghost, .subtab, .pv-btn {
+  font: inherit; border-radius: 999px; border: 1px solid transparent; background: var(--soft);
+  padding: 8px 14px; min-height: 42px; cursor: pointer; color: var(--brand-ink);
+  transition: background .15s ease, transform .05s ease;
 }
-.btn-primary { background: var(--brand); border-color: var(--brand); color: var(--on-brand); }
+.btn-top:active, .btn-primary:active, .btn-secondary:active, .btn-ghost:active { transform: translateY(1px); }
+.btn-primary { background: var(--brand); border-color: var(--brand); color: var(--on-brand); box-shadow: var(--shadow-btn); }
 .btn-primary:hover { background: var(--brand-ink); border-color: var(--brand-ink); }
-.btn-secondary { border-color: var(--brand); color: var(--brand-ink); background: var(--surface); }
-.btn-ghost { background: transparent; }
-.btn-ghost:hover { border-color: var(--brand); color: var(--brand-ink); }
-.btn-top[aria-pressed="true"], .subtab.active { background: var(--soft); color: var(--brand-ink); font-weight: 600; }
-.ver-chip { font-variant-numeric: tabular-nums; }
-.dp-trigger { font-size: 15px; width: 42px; }
+.btn-secondary { background: var(--surface); border-color: var(--brand); color: var(--brand-ink); }
+.btn-secondary:hover { background: var(--ok-bg); }
+.btn-ghost { background: transparent; color: var(--ink); }
+.btn-ghost:hover { background: var(--soft); color: var(--brand-ink); }
+.btn-top { padding: 7px 13px; min-height: 40px; }
+.btn-top[aria-pressed="true"] { background: var(--soft-deep); color: var(--brand-ink); font-weight: 600; }
+.subtab { min-height: 38px; padding: 6px 13px; }
+.subtab.active { background: var(--surface); border-color: var(--brand); font-weight: 600; }
+/* 顶栏无 class 的按钮（设置/大字/AI 对话）也吃同一套胶囊贴纸；
+   AI 对话是顶栏唯一实心强调。ver-chip/dp-trigger 用 .top-actions 前缀保证优先级。 */
+.top-actions button {
+  font: inherit; border-radius: 999px; border: 1px solid transparent; background: var(--soft);
+  padding: 7px 13px; min-height: 40px; cursor: pointer; color: var(--brand-ink);
+  transition: background .15s ease, transform .05s ease;
+}
+.top-actions button:hover { background: var(--soft-deep); }
+.top-actions button:active { transform: translateY(1px); }
+.top-actions #agent-toggle { background: var(--brand); border-color: var(--brand); color: var(--on-brand); box-shadow: var(--shadow-btn); }
+.top-actions #agent-toggle:hover { background: var(--brand-ink); }
+.top-actions #font-toggle[aria-pressed="true"] { background: var(--soft-deep); font-weight: 600; }
+.top-actions .ver-chip { background: transparent; font-variant-numeric: tabular-nums; color: var(--muted); box-shadow: none; }
+.top-actions .ver-chip:hover { color: var(--brand-ink); background: var(--soft); }
+.top-actions .dp-trigger { font-size: 15px; width: 42px; padding: 0; }
+.pv-btn { min-height: 34px; padding: 4px 12px; }
+.pv-btn-icon { width: 34px; padding: 0; }
 .status b { font-weight: 600; color: var(--ink); }
 .status .grey { color: var(--muted); }
 
@@ -192,7 +217,7 @@ td.num { font-variant-numeric: tabular-nums; }
 .hero-facts { grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); }
 .hero-facts dd { min-width: 0; }
 .fact-list div, .fact-list .dd-row { display: flex; gap: 6px; }
-.fact-list dt { color: var(--muted); min-width: 72px; }
+.fact-list dt { color: var(--muted); min-width: 72px; white-space: nowrap; }
 .fact-list dd { margin: 0; min-width: 0; overflow-wrap: anywhere; }
 .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
 .section-title { color: var(--brand-ink); border-left: 3px solid var(--brand); padding-left: 8px; }
@@ -212,7 +237,6 @@ details.form-fold > summary, details.phase-fold > summary { cursor: pointer; min
 .field input:focus, .field select:focus, .field textarea:focus { border-color: var(--brand); outline: none; }
 .form-actions { display: flex; gap: 8px; grid-column: 1 / -1; }
 .subtabs { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: var(--gap); }
-.subtab { min-height: 36px; }
 .toast {
   position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%) translateY(20px);
   background: var(--brand-ink); color: var(--on-brand); padding: 10px 18px; border-radius: 999px;
@@ -328,12 +352,7 @@ details.form-fold > summary, details.phase-fold > summary { cursor: pointer; min
   border-bottom: var(--border-warm); position: sticky; top: 0; background: var(--surface);
 }
 .pv-head-actions { display: flex; gap: 8px; margin-left: 0; }
-.pv-btn {
-  font: inherit; min-height: 34px; padding: 4px 12px; border-radius: 12px;
-  border: var(--border-warm); background: var(--surface); cursor: pointer;
-}
-.pv-btn:hover { border-color: var(--brand); }
-.pv-btn-icon { width: 34px; }
+
 .pv-head-title { display: flex; flex-direction: column; min-width: 0; }
 .pv-crumb { font-size: 12px; color: var(--muted); }
 .pv-title { margin: 0; font-size: 1.05rem; }
