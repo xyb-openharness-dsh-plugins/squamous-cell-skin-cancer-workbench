@@ -631,7 +631,7 @@
       '<dl class="fact-list hero-facts"><div><dt>确诊日期</dt><dd>' + esc(fmtDate(p.summary.confirmedOn)) + '</dd></div>' +
       '<div><dt>最近就诊</dt><dd>' + esc(fmtDate(p.summary.lastVisit)) + '</dd></div>' +
       '<div><dt>下次复查计划</dt><dd>' + esc(p.summary.nextVisitPlan || '待确认') + '</dd></div></dl>' +
-      '<div class="hero-actions"><button type="button" class="btn-secondary primer-entry" data-primer-open aria-haspopup="dialog" aria-controls="disease-primer">疾病概要（定义 · 指南 · 全景 · 趋势）</button>' +
+      '<div class="hero-actions" data-variant="paper"><button type="button" class="btn-secondary primer-entry" data-primer-open aria-haspopup="dialog" aria-controls="disease-primer">疾病概要（定义 · 指南 · 全景 · 趋势）</button>' +
       '<button type="button" class="btn-secondary" data-open="labs">化验记录整页</button>' +
       '<button type="button" class="btn-secondary" data-open="chart">一图秀整页</button>' +
       aiBtn('看板') + '</div>' +
