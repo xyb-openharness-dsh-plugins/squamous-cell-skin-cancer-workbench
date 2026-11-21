@@ -20,6 +20,7 @@
 | 2026-11-12 全家体检 | 只有合成档案没有新建入口 | PC1–PC7：档案级新建 + POST subjects + is_demo=0 |
 | mds-workbench 0.2.x | 面板会话判定 | 沿用宿主归属判定 ownsSession，不再 Boolean(conversation) |
 | 探针跑错仓 | 探针默认指向 starter examples | DP 探针必须 --url 指向本仓原型 URL，报告写实际 URL |
+| rc.12 真机激活 | 装机 tgz 不含 prototypes/，demo 种子读源码树 → ENOENT 激活失败→面板 404 | 种子改读随包 public/demo-data.js（loadDemoData 双路径）；装机核验必跑 verify-desktop-load（smoke-activate 桩件抓不到） |
 
 ## 三、数据边界
 
