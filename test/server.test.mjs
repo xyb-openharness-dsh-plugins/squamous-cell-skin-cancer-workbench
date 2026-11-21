@@ -119,7 +119,7 @@ test('静态 UI：存在文件回 200；缺失 404 纯文本（不把 index.html
   handler(mockReq('GET', '/ui/index.html'), res)
   const html = res.body.toString('utf8')
   assert.ok(!html.includes('__VERSION_DISPLAY__'), 'html 占位符已注入')
-  assert.ok(html.includes('v0.2.0-rc'), 'html 注入了版本号')
+  assert.ok(html.includes('v0.1.0'), 'html 注入了版本号（该测试 handler 注入的 version=0.1.0）')
   res = mockRes()
   handler(mockReq('GET', '/ui/app.js'), res)
   const appjs = res.body.toString('utf8')
