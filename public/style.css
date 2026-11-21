@@ -372,6 +372,11 @@ details.form-fold > summary, details.phase-fold > summary { cursor: pointer; min
   background: var(--surface); border-color: var(--brand); box-shadow: none; color: var(--brand-ink);
 }
 /* keycap 已于 rc.6 升为默认基础样式；data-variant="keycap" 保留为空操作（可从其他变体切回） */
+.hero-actions[data-variant="paper"] .btn-secondary, .hero-actions[data-variant="paper"] .btn-primary, .hero-actions[data-variant="paper"] .btn-ghost,
+.top-actions[data-variant="paper"] button {
+  background: var(--soft); border-color: transparent; box-shadow: none; color: var(--brand-ink);
+}
+.hero-actions[data-variant="paper"] button:active, .top-actions[data-variant="paper"] button:active { transform: translateY(1px); }
 .hero-actions[data-variant="jelly"] .btn-secondary, .hero-actions[data-variant="jelly"] .btn-primary,
 .top-actions[data-variant="jelly"] button {
   background: linear-gradient(180deg, #ffffff 0%, var(--ok-bg) 100%); border-color: transparent;
