@@ -1,6 +1,13 @@
 # PROGRESS（2026-11-20 夜间无人值守跑）
 
-当前里程碑：**M0–M9 完成 · v0.2.0-rc.3 已装机 · 待用户重启 Desktop 复验 V3**
+当前里程碑：**M0–M9 完成 + 风格定稿收口 · v0.2.0-rc.11 已装机 · 风格经用户确认（暖纸+keycap）· 待用户重启 Desktop 复验 V3**
+
+## 风格定稿轮（2026-11-21，rc.4→rc.11）
+
+- 用户两轮反馈驱动视觉重制（taste 选种：主吉卜力手绘亲和/辅瑞士平面）→ 按钮系统 → 六变体+四色调页内选择器 → **用户确认「以目前风格-暖纸」**（PROTOTYPE-REVIEW）。
+- M1 调研收口：NCCN 1.2027 / 《中国皮肤鳞状细胞癌诊疗指南(2026版)》DOI / cemiplimab NMPA 未批——三项核实入 CLINICAL-DATA + primer 证据表（rc.11）。
+- 模板沉淀 starter：style-picker.js / buttons-pill-system.css / healing-paper 令牌 + 四提示词互动确认（starter 900b677/8e62540）。
+- 全量证据：check exit0 · 22/22 · audit 40/40 · 五件门禁 exit0 · DP 10/10 · page-view 13/13 · 路由 34/34 · 数值 24/24 · HTTP PR 5/5。
 
 ## 已完成
 

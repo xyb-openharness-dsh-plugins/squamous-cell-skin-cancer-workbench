@@ -2,7 +2,7 @@
 
 ## 一、一句话结论
 
-M0–M9 全部走到位并交付装机（v0.2.0-rc.3 已入 DSH Desktop profiles/web、bundles 85 含本包），三条硬闸门（新建患者落库 / 目录真入口 / 试验四段链路）与五件门禁、audit 40/40、探针四件全绿；**唯一未验证项是实机界面加载与点击**——真机 HMR 日志曾抓到激活失败（ctx.config 误用），已修为 `apply(ctx, config)` 并重装 rc.3，待用户完整退出重开 Desktop 后复验（verify-desktop-load + 三条实机点击）。
+M0–M9 全部走到位并交付装机（v0.2.0-rc.11 已入 DSH Desktop profiles/web、bundles 85 含本包），且风格经用户两轮反馈迭代后**聊天内明确确认**（治愈暖纸 + keycap + 色调体系），模板沉淀 starter（style-picker/buttons-pill-system/healing-paper 令牌，四提示词接入互动确认），三条硬闸门（新建患者落库 / 目录真入口 / 试验四段链路）与五件门禁、audit 40/40、探针四件全绿；**唯一未验证项是实机界面加载与点击**——真机 HMR 日志曾抓到激活失败（ctx.config 误用），已修为 `apply(ctx, config)` 并重装 rc.3，待用户完整退出重开 Desktop 后复验（verify-desktop-load + 三条实机点击）。
 
 ## 二、原型审查入口
 
