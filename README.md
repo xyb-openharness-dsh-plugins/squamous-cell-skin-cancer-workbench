@@ -50,6 +50,10 @@
 
 ## 开发
 
+> **本仓是家族「治愈暖纸 Healing Paper」风格类型的标准参考实现**（style-picker.js + buttons-pill-system.css + healing-paper 令牌的模板来源，已沉淀 xyb-workbench-starter assets）；新增按钮变体/色调欢迎按 [docs/08-TASTE-SEED.md](docs/08-TASTE-SEED.md) 五基因口径提 PR。
+
+## 开发
+
 ```bash
 npm install && npm run check && npm test   # 静态合同 + 测试
 npm run build                              # src → lib/client.js + public（原型逐字符）
