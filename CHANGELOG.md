@@ -1,3 +1,7 @@
+## 0.2.0-rc.13（2026-11-21 · 真机激活修复③：/ui/ 尾斜杠入口）
+
+- 用户重启 Desktop 后**激活成功**（外壳渲染、健康检查拿到 rc.12），业务 iframe 404：外壳 iframe src=UI_ENTRY（`/ui/` 带尾斜杠），静态处理器只映射了裸 `/ui` → rel='' 把 publicDir 当文件 → 404。
+- 修复：`/ui`、`/ui/`、`/ui/**` 三态统一落 index.html/子目录；test/server.test 补真机入口形态断言。
 ## 0.2.0-rc.12（2026-11-21 · 真机激活修复②：demo 种子随包化）
 
 - 用户重启 Desktop 后真机日志实锤：激活失败 `ENOENT .../prototypes/v0.2/demo-data.js`——装机 tgz 不含 prototypes/，而 store 种子从源码树路径读 → 服务路由没注册 → 外壳健康检查 404（「服务连接失败」）。

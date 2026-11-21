@@ -69,8 +69,11 @@ export function createHandler({ services, publicDir, version, auth, prefix = '' 
     const fail = (status, error) => sendJson(res, status, { ok: false, error })
 
     /* ---------- UI 静态（前缀） ---------- */
-    if (path.startsWith('/ui/') || path === '/ui') {
-      const rel = path === '/ui' ? 'index.html' : path.slice('/ui/'.length)
+    if (path === '/ui' || path === '/ui/' || path.startsWith('/ui/')) {
+      /* 尾斜杠与裸入口都要落到 index.html——外壳 iframe 的 src 就是 UI_ENTRY+'/ui/'（真机 404 教训） */
+      let rel = (path === '/ui' || path === '/ui/') ? 'index.html' : path.slice('/ui/'.length)
+      if (rel === '') rel = 'index.html'
+      else if (rel.endsWith('/')) rel = rel + 'index.html'
       const file = resolveStatic(publicDir, rel)
       if (!file) { res.writeHead(404, { 'content-type': 'text/plain; charset=utf-8' }); return res.end('404 not found（未知路径不回 index.html）') }
       res.writeHead(200, { 'content-type': file.type, 'cache-control': 'no-store' })

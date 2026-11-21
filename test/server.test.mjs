@@ -107,6 +107,12 @@ test('静态 UI：存在文件回 200；缺失 404 纯文本（不把 index.html
   handler(mockReq('GET', '/ui/definitely-missing.js'), res)
   assert.equal(res.statusCode, 404)
   assert.ok(!String(res.body).includes('<!doctype'), '404 不回 index.html')
+
+  /* 真机外壳 iframe 的 src 是 UI_ENTRY 带尾斜杠（2026-11-21 真机 404 教训） */
+  res = mockRes()
+  handler(mockReq('GET', '/ui/'), res)
+  assert.equal(res.statusCode, 200)
+  assert.ok(String(res.headers['content-type']).includes('text/html'))
 })
 
 function await_import_path() {
